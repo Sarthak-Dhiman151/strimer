@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getPostById } from "@/lib/community";
 import { replyDepth } from "@/lib/community-helpers";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 
 export type FormState = { error?: string };
 
@@ -37,6 +38,14 @@ export async function createPost(
     return { error: "Titles need 8–150 characters." };
   }
 
+  // Turnstile is enforced only when the server secret is configured.
+  const turnstile = await verifyTurnstileToken(
+    formData.get("turnstileToken") as string | null,
+  );
+  if (!turnstile.ok) {
+    return { error: "Complete the bot check, then try again." };
+  }
+
   let postId: string | null = null;
   try {
     const supabase = await createClient();
@@ -50,7 +59,15 @@ export async function createPost(
       .insert({ college_id: collegeId, user_id: user.id, title, body, flair })
       .select("id")
       .single();
-    if (error) return { error: "Could not post. Please try again." };
+    if (error) {
+      if (error.message === "rate_limit:new_account") {
+        return {
+          error:
+            "You've posted a few times already today. New accounts are limited to 3 posts or replies per day for the first week — try again tomorrow.",
+        };
+      }
+      return { error: "Could not post. Please try again." };
+    }
     postId = data.id;
   } catch (e) {
     if (e && typeof e === "object" && "digest" in e) throw e;
@@ -101,7 +118,13 @@ export async function createComment(formData: FormData): Promise<void> {
       body,
       depth,
     });
-    if (error) redirect(`/post/${postId}?error=reply-failed`);
+    if (error) {
+      redirect(
+        error.message === "rate_limit:new_account"
+          ? `/post/${postId}?error=rate-limit`
+          : `/post/${postId}?error=reply-failed`,
+      );
+    }
   } catch (e) {
     if (e && typeof e === "object" && "digest" in e) throw e;
     redirect(`/post/${postId}?error=reply-failed`);
