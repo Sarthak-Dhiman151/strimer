@@ -9,6 +9,54 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
+      college_facts: {
+        Row: {
+          category: Database["public"]["Enums"]["fact_category"];
+          college_id: string;
+          created_at: string;
+          display_order: number;
+          id: string;
+          label: string;
+          retrieved_at: string;
+          source_label: string;
+          source_url: string | null;
+          value: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category?: Database["public"]["Enums"]["fact_category"];
+          college_id: string;
+          created_at?: string;
+          display_order?: number;
+          id?: string;
+          label: string;
+          retrieved_at?: string;
+          source_label: string;
+          source_url?: string | null;
+          value: string;
+        };
+        Update: {
+          category?: Database["public"]["Enums"]["fact_category"];
+          college_id?: string;
+          created_at?: string;
+          display_order?: number;
+          id?: string;
+          label?: string;
+          retrieved_at?: string;
+          source_label?: string;
+          source_url?: string | null;
+          value?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "college_facts_college_id_fkey";
+            columns: ["college_id"];
+            isOneToOne: false;
+            referencedRelation: "colleges";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       colleges: {
         Row: {
           city: string | null;
@@ -21,6 +69,7 @@ export type Database = {
           nirf_rank: number | null;
           rating_cache: number | null;
           review_count: number;
+          search_vector: unknown;
           slug: string;
           state: string | null;
           type: Database["public"]["Enums"]["college_type"] | null;
@@ -39,6 +88,7 @@ export type Database = {
           nirf_rank?: number | null;
           rating_cache?: number | null;
           review_count?: number;
+          search_vector?: never;
           slug: string;
           state?: string | null;
           type?: Database["public"]["Enums"]["college_type"] | null;
@@ -56,6 +106,7 @@ export type Database = {
           nirf_rank?: number | null;
           rating_cache?: number | null;
           review_count?: number;
+          search_vector?: never;
           slug?: string;
           state?: string | null;
           type?: Database["public"]["Enums"]["college_type"] | null;
@@ -660,6 +711,7 @@ export type Database = {
     Enums: {
       college_type: "government" | "private";
       content_status: "visible" | "hidden" | "removed";
+      fact_category: "about" | "fees" | "admission" | "placements" | "hostel";
       mod_action_type:
         | "hide"
         | "unhide"
@@ -817,6 +869,7 @@ export const Constants = {
     Enums: {
       college_type: ["government", "private"],
       content_status: ["visible", "hidden", "removed"],
+      fact_category: ["about", "fees", "admission", "placements", "hostel"],
       mod_action_type: [
         "hide",
         "unhide",
