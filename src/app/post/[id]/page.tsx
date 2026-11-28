@@ -11,6 +11,7 @@ import {
   toggleCommentVote,
   togglePostVote,
 } from "@/app/c/[slug]/community/actions";
+import { ReportForm } from "@/components/report-form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -25,7 +26,7 @@ import { timeAgo, type ThreadComment } from "@/lib/community-helpers";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ reply?: string }>;
+  searchParams: Promise<{ reply?: string; error?: string }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -127,6 +128,7 @@ function CommentItem({
   isAsker,
   highlightId,
   votedComments,
+  viewerId,
 }: {
   comment: ThreadComment<CommentRow>;
   postId: string;
@@ -137,6 +139,7 @@ function CommentItem({
   isAsker: boolean;
   highlightId: string | null;
   votedComments: Set<string>;
+  viewerId: string | null;
 }) {
   const isAccepted = acceptedId === comment.id;
   const highlight = highlightId === comment.id;
@@ -209,6 +212,14 @@ function CommentItem({
                   </Button>
                 </form>
               ) : null}
+              {signedIn && comment.user_id !== viewerId ? (
+                <ReportForm
+                  targetType="comment"
+                  targetId={comment.id}
+                  back={`/post/${postId}`}
+                  signedIn={signedIn}
+                />
+              ) : null}
             </div>
           </div>
         </div>
@@ -228,6 +239,7 @@ function CommentItem({
               isAsker={isAsker}
               highlightId={highlightId}
               votedComments={votedComments}
+              viewerId={viewerId}
             />
           ))}
         </div>
@@ -294,9 +306,23 @@ async function PostContent({ params, searchParams }: Props) {
   const replyParent = replyTo
     ? comments.flatMap((c) => [c, ...c.children]).find((c) => c.id === replyTo)
     : undefined;
+  const actionError =
+    sp.error === "rate-limit"
+      ? "You've posted a few times already today — new accounts are limited to 3 posts or replies per day for the first week. Try again tomorrow."
+      : sp.error === "reply-failed"
+        ? "Your reply could not be saved. Please try again."
+        : null;
 
   return (
     <div className="flex flex-col gap-5">
+      {actionError ? (
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          {actionError}
+        </p>
+      ) : null}
       {/* Post header */}
       <article className="rounded-xl border bg-card p-5 shadow-sm">
         <div className="flex items-start justify-between gap-3">
@@ -347,6 +373,16 @@ async function PostContent({ params, searchParams }: Props) {
             Answer below — the asker picks the best answer, which stays pinned
             for future applicants.
           </p>
+        ) : null}
+        {viewer.signedIn && !isAsker ? (
+          <div className="mt-3 flex items-center justify-end border-t pt-2">
+            <ReportForm
+              targetType="post"
+              targetId={post.id}
+              back={`/post/${post.id}`}
+              signedIn={viewer.signedIn}
+            />
+          </div>
         ) : null}
       </article>
 
@@ -462,6 +498,7 @@ async function PostContent({ params, searchParams }: Props) {
               isAsker={isAsker}
               highlightId={replyTo}
               votedComments={votedComments}
+              viewerId={viewer.userId}
             />
           ))
         )}
