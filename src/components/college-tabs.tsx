@@ -8,16 +8,19 @@ const TABS = [
     label: "Community",
     path: (s: string) => `/c/${s}/community`,
   },
+  {
+    key: "placements",
+    label: "Placements",
+    path: (s: string) => `/c/${s}/placements`,
+  },
 ] as const;
-
-const SOON = [{ key: "placements", label: "Placements" }] as const;
 
 export function CollegeTabs({
   slug,
   active,
 }: {
   slug: string;
-  active: "overview" | "reviews" | "community";
+  active: "overview" | "reviews" | "community" | "placements";
 }) {
   return (
     <nav
@@ -43,16 +46,6 @@ export function CollegeTabs({
           </Link>
         ),
       )}
-      {SOON.map((tab) => (
-        <span
-          key={tab.key}
-          aria-disabled="true"
-          title="Coming soon"
-          className="px-3 py-2 text-sm text-muted-foreground/60"
-        >
-          {tab.label}
-        </span>
-      ))}
     </nav>
   );
 }

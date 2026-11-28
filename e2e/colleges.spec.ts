@@ -32,3 +32,10 @@ test("home page shows the product promise", async ({ page }) => {
     page.getByRole("link", { name: "Browse colleges" }).first(),
   ).toBeVisible();
 });
+
+test("college search narrows the directory", async ({ page }) => {
+  await page.goto("/colleges?q=law");
+  // Postgres full-text search over name/city/state: only NLU Delhi matches
+  await expect(page.getByText("matching “law”")).toBeVisible();
+  await expect(page.locator("a[href='/c/nlu-delhi']")).toBeVisible();
+});

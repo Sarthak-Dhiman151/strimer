@@ -31,6 +31,7 @@ This guide turns the app from local-only into a hosted staging environment. Budg
    | `RESEND_API_KEY`                                          | from step 3                                                                                                                  |
    | `EMAIL_FROM`                                              | e.g. `Strimer <no-reply@yourdomain.com>`                                                                                     |
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Turnstile bot protection on login + new posts (live since the trust step; verification is skipped while the secret is unset) |
+   | `NEXT_PUBLIC_SITE_URL`                                    | the staging URL (e.g. `https://strimer-staging.vercel.app`) — used by sitemap.xml / robots.txt                               |
 
 3. Every pull request gets a preview deployment; `main` deploys staging. Promotion to production is a separate Vercel project pointing at the production Supabase project — never share a database between environments.
 
@@ -42,9 +43,11 @@ This guide turns the app from local-only into a hosted staging environment. Budg
 
 ## 4. Verify the deployment
 
-- Open the Vercel preview → `/colleges` shows the 5 seeded colleges; `/c/aurangpur-institute-of-technology` shows its rating (5 verified reviews in seed data), `/c/devsagar-engineering-college` shows "rating hidden" (1 review) — rule 5 working in production code paths.
+- Open the Vercel preview → `/colleges` shows the 15 seeded Delhi institutions; `/colleges?q=law` narrows to National Law University Delhi (Postgres full-text search); `/c/iit-delhi` shows its rating (5 verified reviews in seed data), `/c/nlu-delhi` shows "rating hidden" (no reviews) — rule 5 working in production code paths.
+- `/c/iit-delhi/placements` shows the seeded self-reported figures and the "verified members only" card for anonymous visitors.
+- `/sitemap.xml` lists the directory with the `NEXT_PUBLIC_SITE_URL` base; `/privacy` and `/terms` render.
 - `/login` with any email: OTP arrives via Resend; sign in and the header shows your handle.
-- `/verify`: pick a college, use an address on its `email_domains` list, confirm the code, land on the profile with the badge. A foreign domain must be rejected with the "not an accepted domain" error.
+- `/verify`: pick a college, use an address on its `email_domains` list (the seeded Delhi institutions use their real public domains), confirm the code, land on the profile with the badge. A foreign domain must be rejected with the "not an accepted domain" error.
 
 ## 5. After first deploy (checklist)
 
@@ -56,5 +59,6 @@ This guide turns the app from local-only into a hosted staging environment. Budg
 ## Legal decisions to confirm with a lawyer before public beta
 
 - **Minors are allowed on the platform** (team decision). DPDP Act 2023 applies stricter consent/notice rules for under-18 users: confirm the verifiable-parental-consent mechanics required, keep data minimisation (we collect only handles + hashed college emails — no names, birthdates or phone numbers), and reflect it in the Privacy Policy and Terms.
+- `/privacy` and `/terms` are DRAFTED (launch content step) with the DPDP under-18 section marked as a reviewer note — lawyer review still required before they are treated as binding.
 - Defamation/takedown/appeal process and the IT Rules 2021 grievance-officer publication (see spec's trust & legal section).
-- Source-and-date labelling for pre-filled college facts.
+- Source-and-date labelling for pre-filled college facts: implemented in `college_facts` (every fact row carries `source_label`, `source_url` and `retrieved_at`, rendered on the college page).

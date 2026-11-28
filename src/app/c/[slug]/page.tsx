@@ -15,7 +15,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { getCollegeBySlug, getFollowState } from "@/lib/colleges";
+import {
+  getCollegeBySlug,
+  getCollegeFacts,
+  getFollowState,
+  type CollegeFact,
+} from "@/lib/colleges";
 import {
   feeRangeLabel,
   MIN_REVIEWS_FOR_RATING,
@@ -23,6 +28,69 @@ import {
 } from "@/lib/rating";
 
 type Props = { params: Promise<{ slug: string }> };
+
+const FACT_CATEGORY_LABEL: Record<CollegeFact["category"], string> = {
+  about: "About",
+  fees: "Fees",
+  admission: "Admissions",
+  placements: "Placements",
+  hostel: "Hostels",
+};
+
+function FactSource({ fact }: { fact: CollegeFact }) {
+  const text = `source: ${fact.source_label} · checked ${fact.retrieved_at}`;
+  return fact.source_url ? (
+    <a
+      href={fact.source_url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
+    >
+      {text}
+    </a>
+  ) : (
+    <span className="text-xs text-muted-foreground">{text}</span>
+  );
+}
+
+function KeyFactsCard({ facts }: { facts: CollegeFact[] }) {
+  // group by category, preserving display_order (facts arrive pre-sorted)
+  const groups: [CollegeFact["category"], CollegeFact[]][] = [];
+  for (const f of facts) {
+    const last = groups[groups.length - 1];
+    if (last && last[0] === f.category) last[1].push(f);
+    else groups.push([f.category, [f]]);
+  }
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-lg">Key facts</CardTitle>
+        <CardDescription>
+          Curated from public sources — each fact shows where it came from and
+          when it was last checked. Indicative figures only; always confirm with
+          the institution.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-4">
+        {groups.map(([category, items]) => (
+          <div key={category}>
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+              {FACT_CATEGORY_LABEL[category]}
+            </p>
+            <ul className="mt-1.5 flex flex-col gap-1.5">
+              {items.map((f) => (
+                <li key={f.id} className="text-sm leading-relaxed">
+                  <span className="font-medium">{f.label}:</span> {f.value}{" "}
+                  <FactSource fact={f} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </CardContent>
+    </Card>
+  );
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -59,10 +127,18 @@ async function CollegeContent({ params }: Props) {
     following: false,
     signedIn: false,
   };
+  let facts: CollegeFact[] = [];
   let configured = true;
   try {
     college = await getCollegeBySlug(slug);
-    if (college) follow = await getFollowState(college.id);
+    if (college) {
+      follow = await getFollowState(college.id);
+      try {
+        facts = await getCollegeFacts(college.id);
+      } catch {
+        facts = [];
+      }
+    }
   } catch {
     configured = false;
   }
@@ -184,9 +260,12 @@ async function CollegeContent({ params }: Props) {
             <PenLine className="size-4" aria-hidden />
             Write a review
           </Link>
-          <Button size="sm" disabled title="Community is coming soon">
+          <Link
+            href={`/c/${college.slug}/community`}
+            className={buttonVariants({ variant: "outline", size: "sm" })}
+          >
             Ask a question
-          </Button>
+          </Link>
           {college.website ? (
             <a
               href={college.website}
@@ -221,9 +300,12 @@ async function CollegeContent({ params }: Props) {
         ))}
       </dl>
 
+      {facts.length > 0 ? <KeyFactsCard facts={facts} /> : null}
+
       <p className="text-xs text-muted-foreground">
-        Facts are pre-filled from public sources. The reviews tab, community and
-        placement reports arrive in the next milestone.
+        Directory facts are pre-filled from public sources with their retrieval
+        dates. Reviews, community threads and placement reports come from
+        verified members only.
       </p>
     </div>
   );
