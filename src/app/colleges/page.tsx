@@ -23,6 +23,7 @@ type SearchParams = Promise<{
   type?: string;
   fee?: string;
   rated?: string;
+  q?: string;
 }>;
 
 const FEE_OPTIONS = [
@@ -41,6 +42,7 @@ async function CollegesContent({
   searchParams: SearchParams;
 }) {
   const sp = await searchParams;
+  const query = sp.q?.trim() ? sp.q.trim().slice(0, 80) : undefined;
   const filters: CollegeFilters = {
     state: sp.state || undefined,
     type:
@@ -50,12 +52,14 @@ async function CollegesContent({
         ? Number(sp.fee)
         : undefined,
     ratedOnly: sp.rated === "1",
+    q: query,
   };
   const hasFilters =
     Boolean(filters.state) ||
     Boolean(filters.type) ||
     Boolean(filters.maxFee) ||
-    filters.ratedOnly;
+    filters.ratedOnly ||
+    Boolean(query);
 
   let colleges: Awaited<ReturnType<typeof listColleges>>;
   let states: string[] = [];
@@ -82,16 +86,25 @@ async function CollegesContent({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* No-JS GET form: filters survive without JavaScript */}
+      {/* No-JS GET form: search + filters survive without JavaScript */}
       <form
         method="get"
         action="/colleges"
         className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-3"
       >
+        <input
+          type="search"
+          name="q"
+          defaultValue={query ?? ""}
+          placeholder="Search colleges…"
+          aria-label="Search colleges"
+          className="h-9 min-w-40 flex-1 rounded-md border border-input bg-background px-3 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+        />
         <span className="mr-1 flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
           <SlidersHorizontal className="size-4" aria-hidden />
           Filters
         </span>
+
         <select
           name="state"
           defaultValue={sp.state ?? ""}
@@ -149,6 +162,7 @@ async function CollegesContent({
             {colleges.length}
           </span>{" "}
           {colleges.length === 1 ? "college" : "colleges"}
+          {query ? ` matching “${query}”` : ""}
           {filters.state ? ` in ${filters.state}` : ""}
         </p>
         {hasFilters ? (
@@ -166,7 +180,7 @@ async function CollegesContent({
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-10 text-center">
           <Building2 className="size-8 text-muted-foreground/50" aria-hidden />
           <p className="text-sm text-muted-foreground">
-            No colleges match these filters yet.
+            No colleges match this search or these filters yet.
           </p>
           {hasFilters ? (
             <Link
