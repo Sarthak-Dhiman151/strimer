@@ -7,6 +7,7 @@ import { MessageSquarePlus, PenLine, Star, ThumbsUp } from "lucide-react";
 
 import { toggleHelpful } from "@/app/review/actions";
 import { CollegeTabs } from "@/components/college-tabs";
+import { ReportForm } from "@/components/report-form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
@@ -70,11 +71,13 @@ function ReviewCard({
   slug,
   voted,
   isOwn,
+  signedIn,
 }: {
   review: ReviewRow;
   slug: string;
   voted: boolean;
   isOwn: boolean;
+  signedIn: boolean;
 }) {
   const overall =
     (review.academics +
@@ -188,12 +191,12 @@ function ReviewCard({
             Edit
           </Link>
         ) : (
-          <span
-            className="text-sm text-muted-foreground/60"
-            title="Reporting arrives with the trust tools"
-          >
-            Report
-          </span>
+          <ReportForm
+            targetType="review"
+            targetId={review.id}
+            back={`/c/${slug}/reviews`}
+            signedIn={signedIn}
+          />
         )}
       </div>
     </article>
@@ -434,6 +437,7 @@ async function ReviewsContent({ params, searchParams }: Props) {
               slug={slug}
               voted={votedIds.has(r.id)}
               isOwn={viewer.ownReviewId === r.id}
+              signedIn={viewer.signedIn}
             />
           ))}
         </div>

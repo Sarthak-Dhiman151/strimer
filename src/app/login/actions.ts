@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
+import { verifyTurnstileToken } from "@/lib/turnstile";
 import { isValidEmail } from "@/lib/validation";
 
 export type LoginState = { error?: string; sentTo?: string };
@@ -17,6 +18,14 @@ export async function sendOtp(
     .toLowerCase();
   if (!isValidEmail(email)) {
     return { error: "Enter a valid email address." };
+  }
+
+  // Turnstile is enforced only when the server secret is configured.
+  const turnstile = await verifyTurnstileToken(
+    formData.get("turnstileToken") as string | null,
+  );
+  if (!turnstile.ok) {
+    return { error: "Complete the bot check, then try again." };
   }
 
   try {

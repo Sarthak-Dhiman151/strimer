@@ -10,10 +10,12 @@ import { getOwnProfile } from "@/lib/profile";
 export async function SiteHeader() {
   let handle: string | null = null;
   let unread = 0;
+  let moderator = false;
   try {
     const profile = await getOwnProfile();
     handle = profile?.handle ?? null;
     if (handle) unread = await getUnreadNotificationCount();
+    moderator = profile?.role === "moderator" || profile?.role === "admin";
   } catch {
     // Supabase not configured (fresh clone / preview) — render signed-out state.
   }
@@ -40,6 +42,15 @@ export async function SiteHeader() {
           </Link>
           {handle ? (
             <>
+              {moderator ? (
+                <Link
+                  href="/admin"
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
+                >
+                  <span className="sm:hidden">Admin</span>
+                  <span className="hidden sm:inline">Moderation</span>
+                </Link>
+              ) : null}
               <Link
                 href="/notifications"
                 aria-label={

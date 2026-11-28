@@ -65,6 +65,9 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('aaa00000-0000-4000-8000-0000000000b2', 'tu12@taptest.example', '{}'), -- commenter
   ('aaa00000-0000-4000-8000-0000000000b3', 'tu13@taptest.example', '{}'); -- deep replier
 
+-- backdate so the new-account rate limit (20261129090000) never fires here
+update public.users set created_at = now() - interval '40 days';
+
 select pg_temp.as_user($ta$
   insert into public.posts (id, college_id, user_id, title, body, flair)
   values ('60000000-0000-4000-8000-000000000b01', 'ccc00000-0000-4000-8000-00000000cc04',

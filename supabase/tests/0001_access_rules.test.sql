@@ -96,6 +96,9 @@ insert into auth.users (id, email, raw_user_meta_data) values
   ('aaa00000-0000-4000-8000-0000000000a5', 'tu5@taptest.example', '{}'), -- verified for cc1
   ('aaa00000-0000-4000-8000-0000000000a6', 'tu6@taptest.example', '{}'); -- verified for cc1
 
+-- backdate so the new-account rate limit (20261129090000) never fires here
+update public.users set created_at = now() - interval '40 days';
+
 insert into public.verifications (user_id, college_id, kind, method, branch, batch_year, email_hash, status, verified_at) values
   ('aaa00000-0000-4000-8000-0000000000a2', 'ccc00000-0000-4000-8000-00000000cc01', 'student', 'email', 'CSE', 2025, md5('tap:2') || md5('salt:2'), 'approved', now()),
   ('aaa00000-0000-4000-8000-0000000000a3', 'ccc00000-0000-4000-8000-00000000cc01', 'student', 'email', 'CSE', 2025, md5('tap:3') || md5('salt:3'), 'approved', now()),

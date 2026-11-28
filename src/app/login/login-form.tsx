@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { sendOtp, verifyOtp, type LoginState } from "@/app/login/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 import { isLocalSupabaseUrl } from "@/lib/validation";
 
 const EMPTY: LoginState = {};
@@ -50,6 +51,7 @@ function LoginFlow({ onReset }: { onReset: () => void }) {
               {sendState.error}
             </p>
           ) : null}
+          <TurnstileWidget />
           <Button type="submit" size="lg" disabled={sendPending}>
             {sendPending ? "Sending…" : "Send login code"}
           </Button>

@@ -23,14 +23,14 @@ This guide turns the app from local-only into a hosted staging environment. Budg
 1. **(you)** Import the GitHub repo into Vercel; framework preset detects Next.js automatically.
 2. Environment variables (Project → Settings → Environment Variables) — set for **Preview** and **Production**:
 
-   | Name                                                      | Value                                                                  |
-   | --------------------------------------------------------- | ---------------------------------------------------------------------- |
-   | `NEXT_PUBLIC_SUPABASE_URL`                                | staging project URL                                                    |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY`                           | staging anon key                                                       |
-   | `SUPABASE_SERVICE_ROLE_KEY`                               | staging service key (server-only; used later by moderation/admin code) |
-   | `RESEND_API_KEY`                                          | from step 3                                                            |
-   | `EMAIL_FROM`                                              | e.g. `Strimer <no-reply@yourdomain.com>`                               |
-   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | when Turnstile lands                                                   |
+   | Name                                                      | Value                                                                                                                        |
+   | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+   | `NEXT_PUBLIC_SUPABASE_URL`                                | staging project URL                                                                                                          |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY`                           | staging anon key                                                                                                             |
+   | `SUPABASE_SERVICE_ROLE_KEY`                               | staging service key (server-only; used later by moderation/admin code)                                                       |
+   | `RESEND_API_KEY`                                          | from step 3                                                                                                                  |
+   | `EMAIL_FROM`                                              | e.g. `Strimer <no-reply@yourdomain.com>`                                                                                     |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Turnstile bot protection on login + new posts (live since the trust step; verification is skipped while the secret is unset) |
 
 3. Every pull request gets a preview deployment; `main` deploys staging. Promotion to production is a separate Vercel project pointing at the production Supabase project — never share a database between environments.
 

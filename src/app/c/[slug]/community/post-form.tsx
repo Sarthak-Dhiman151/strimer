@@ -5,6 +5,7 @@ import { useActionState, useState } from "react";
 import { createPost, type FormState } from "@/app/c/[slug]/community/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TurnstileWidget } from "@/components/turnstile-widget";
 
 const EMPTY: FormState = {};
 
@@ -96,6 +97,8 @@ export function PostForm({
           {state.error}
         </p>
       ) : null}
+
+      <TurnstileWidget />
 
       <Button type="submit" size="lg" disabled={pending}>
         {pending ? "Posting…" : "Post to the community"}
