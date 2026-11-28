@@ -125,3 +125,11 @@ insert into public.notifications (id, user_id, type, target_type, target_id) val
   ('b2000000-0000-4000-8000-000000000b03', 'aaa00000-0000-4000-8000-000000000101', 'helpful_vote', 'review', '50000000-0000-4000-8000-000000000501');
 
 -- mod_actions intentionally empty: the audit log starts clean.
+
+-- Backdate seeded accounts so the new-account rate limit (migration
+-- 20261129090000) never fires in demo/seed flows.
+update public.users set created_at = now() - interval '40 days';
+
+-- Demo moderator for the /admin queue (moderation writes go via service key).
+update public.users set role = 'moderator'
+  where id = 'aaa00000-0000-4000-8000-000000000109';
