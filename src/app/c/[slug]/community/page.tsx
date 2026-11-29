@@ -63,7 +63,7 @@ function PostRowItem({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${FLAIR_STYLES[post.flair]}`}
+            className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] uppercase ${FLAIR_STYLES[post.flair]}`}
           >
             {post.flair}
           </span>

@@ -60,10 +60,10 @@ function ReportCard({ report }: { report: ModeratorQueue["reports"][number] }) {
   return (
     <article className="rounded-xl border bg-card p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700">
+        <span className="inline-flex items-center gap-1 rounded-sm bg-amber-500/15 px-2 py-0.5 font-semibold text-amber-700">
           <Flag className="size-3" aria-hidden /> {report.reason}
         </span>
-        <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">
+        <span className="rounded-sm border bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">
           {report.target_type}
         </span>
         <span>reported by @{report.reporter_handle ?? "member"}</span>
@@ -72,7 +72,7 @@ function ReportCard({ report }: { report: ModeratorQueue["reports"][number] }) {
           <span>· author @{report.author_handle}</span>
         ) : null}
         {report.content_status && report.content_status !== "visible" ? (
-          <span className="rounded-full bg-muted px-2 py-0.5">
+          <span className="rounded-sm bg-muted px-2 py-0.5">
             content: {report.content_status}
           </span>
         ) : null}
@@ -244,7 +244,7 @@ async function AdminContent({ searchParams }: Props) {
                 className="rounded-xl border bg-card p-4 shadow-sm"
               >
                 <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 font-semibold text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-sm bg-primary/10 px-2 py-0.5 font-semibold text-primary">
                     <BadgeCheck className="size-3" aria-hidden /> {v.kind}
                   </span>
                   <span>by @{v.user_handle ?? "member"}</span>
@@ -252,7 +252,7 @@ async function AdminContent({ searchParams }: Props) {
                     · {v.college_name ?? "unknown college"} ·{" "}
                     {timeAgo(v.created_at)}
                   </span>
-                  <span className="rounded-full bg-muted px-2 py-0.5">
+                  <span className="rounded-sm bg-muted px-2 py-0.5">
                     method: {v.method}
                   </span>
                 </div>
@@ -344,15 +344,15 @@ function MemberRowCard({ member, q }: { member: MemberRow; q: string }) {
     <article className="rounded-xl border bg-card p-4 shadow-sm">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">@{member.handle}</span>
-        <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">
+        <span className="rounded-sm border bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">
           {member.role}
         </span>
         {banned ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-0.5 font-semibold text-destructive">
+          <span className="inline-flex items-center gap-1 rounded-sm bg-destructive/15 px-2 py-0.5 font-semibold text-destructive">
             <Ban className="size-3" aria-hidden /> banned
           </span>
         ) : (
-          <span className="rounded-full bg-muted px-2 py-0.5">active</span>
+          <span className="rounded-sm bg-muted px-2 py-0.5">active</span>
         )}
         <span>· joined {timeAgo(member.created_at)}</span>
       </div>
