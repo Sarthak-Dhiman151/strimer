@@ -148,7 +148,9 @@ export async function verifyCollegeOtp(
     if (insertError) {
       return {
         error:
-          "Could not save the verification — you may already be verified for this college.",
+          insertError.message === "rate_limit:verification"
+            ? "Too many verification attempts today. Try again tomorrow."
+            : "Could not save the verification — you may already be verified for this college.",
         sentTo: email,
       };
     }

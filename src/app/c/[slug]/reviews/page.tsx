@@ -29,7 +29,12 @@ import {
 
 type Props = {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ branch?: string; batch?: string; sort?: string }>;
+  searchParams: Promise<{
+    branch?: string;
+    batch?: string;
+    sort?: string;
+    report_error?: string;
+  }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -245,9 +250,23 @@ async function ReviewsContent({ params, searchParams }: Props) {
   const selectClass =
     "h-9 rounded-md border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50";
   const hasFilters = Boolean(sp.branch || sp.batch);
+  const reportError =
+    sp.report_error === "rate-limit"
+      ? "You've filed several reports in the last 24 hours. The last one was not sent — try again tomorrow."
+      : sp.report_error
+        ? "The report could not be sent. Please try again."
+        : null;
 
   return (
     <div className="flex flex-col gap-5">
+      {reportError ? (
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          {reportError}
+        </p>
+      ) : null}
       <CollegeTabs slug={college.slug} active="reviews" />
       {/* Breakdown */}
       <Card>

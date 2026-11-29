@@ -48,7 +48,10 @@ export async function createReport(formData: FormData): Promise<void> {
     reason,
     details: details || null,
   });
-  if (error) redirect(`${back}${back.includes("?") ? "&" : "?"}report_error=1`);
+  if (error) {
+    const marker = error.message === "rate_limit:report" ? "rate-limit" : "1";
+    redirect(`${back}${back.includes("?") ? "&" : "?"}report_error=${marker}`);
+  }
 
   redirect(`${back}${back.includes("?") ? "&" : "?"}reported=1`);
 }
