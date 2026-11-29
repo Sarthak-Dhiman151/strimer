@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getPostById } from "@/lib/community";
 import { replyDepth } from "@/lib/community-helpers";
+import { restrictedAccountCopy, viewerIsBanned } from "@/lib/moderation";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 
 export type FormState = { error?: string };
@@ -66,6 +67,9 @@ export async function createPost(
             "You've posted a few times already today. New accounts are limited to 3 posts or replies per day for the first week — try again tomorrow.",
         };
       }
+      if (error.code === "42501" && (await viewerIsBanned())) {
+        return { error: restrictedAccountCopy() };
+      }
       return { error: "Could not post. Please try again." };
     }
     postId = data.id;
@@ -119,6 +123,9 @@ export async function createComment(formData: FormData): Promise<void> {
       depth,
     });
     if (error) {
+      if (error.code === "42501" && (await viewerIsBanned())) {
+        redirect(`/post/${postId}?error=restricted`);
+      }
       redirect(
         error.message === "rate_limit:new_account"
           ? `/post/${postId}?error=rate-limit`

@@ -315,7 +315,9 @@ async function PostContent({ params, searchParams }: Props) {
       ? "You've posted a few times already today — new accounts are limited to 3 posts or replies per day for the first week. Try again tomorrow."
       : sp.error === "reply-failed"
         ? "Your reply could not be saved. Please try again."
-        : null;
+        : sp.error === "restricted"
+          ? "Your account is restricted — you can't create or edit content. Contact the moderation team if you think this is a mistake."
+          : null;
   const reportError =
     sp.report_error === "rate-limit"
       ? "You've filed several reports in the last 24 hours. The last one was not sent — try again tomorrow."

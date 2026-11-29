@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
+import { restrictedAccountCopy, viewerIsBanned } from "@/lib/moderation";
 import {
   extractDomain,
   isAllowedCollegeEmail,
@@ -146,6 +147,12 @@ export async function verifyCollegeOtp(
     });
 
     if (insertError) {
+      if (insertError.code === "42501" && (await viewerIsBanned())) {
+        return {
+          error: restrictedAccountCopy(),
+          sentTo: email,
+        };
+      }
       return {
         error:
           insertError.message === "rate_limit:verification"
