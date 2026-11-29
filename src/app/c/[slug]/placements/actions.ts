@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { validatePlacementReportInput } from "@/lib/placement-validation";
+import { restrictedAccountCopy, viewerIsBanned } from "@/lib/moderation";
 import { createClient } from "@/lib/supabase/server";
 
 export type FormState = { error?: string };
@@ -55,6 +56,9 @@ export async function submitPlacementReport(
         };
       }
       if (error.code === "42501") {
+        if (await viewerIsBanned()) {
+          return { error: restrictedAccountCopy() };
+        }
         return {
           error:
             "Only verified students and alumni can add placement reports. Verify your college email first.",

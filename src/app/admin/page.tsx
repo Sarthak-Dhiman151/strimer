@@ -4,8 +4,11 @@ import { Suspense } from "react";
 
 import {
   BadgeCheck,
+  Ban,
   EyeOff,
   Flag,
+  RotateCcw,
+  Search,
   ShieldAlert,
   Trash2,
   XCircle,
@@ -13,8 +16,10 @@ import {
 
 import { buttonVariants } from "@/components/ui/button";
 import {
+  banMemberAction,
   decideVerificationAction,
   resolveReportAction,
+  unbanMemberAction,
 } from "@/app/admin/actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { timeAgo } from "@/lib/community-helpers";
@@ -22,12 +27,14 @@ import {
   getModeratorQueue,
   getViewerRole,
   isModerator,
+  searchMembers,
+  type MemberRow,
   type ModeratorQueue,
 } from "@/lib/moderation";
 
 export const metadata: Metadata = {
   title: "Moderation · Strimer",
-  description: "Reports queue and verification decisions.",
+  description: "Reports queue, verification decisions and member management.",
 };
 
 const ERRORS: Record<string, string> = {
@@ -40,6 +47,11 @@ const ERRORS: Record<string, string> = {
   "dismiss-only":
     "Reports on members or placement data are dismiss-only in the MVP.",
   "bad-request": "That action was not recognised.",
+  "member-gone": "That member no longer exists.",
+  "staff-target": "Moderators and admins can't be banned here.",
+  "self-target": "You can't ban yourself.",
+  "no-op": "That member is already in that state.",
+  "ban-failed": "The status update failed — try again.",
 };
 
 function ReportCard({ report }: { report: ModeratorQueue["reports"][number] }) {
@@ -140,6 +152,7 @@ function ReportCard({ report }: { report: ModeratorQueue["reports"][number] }) {
 async function AdminContent({ searchParams }: Props) {
   const sp = await searchParams;
   const error = sp.error ? (ERRORS[sp.error] ?? "Something went wrong.") : null;
+  const q = (sp.q ?? "").trim().slice(0, 40);
   const role = await getViewerRole();
   if (!isModerator(role)) {
     return (
@@ -167,6 +180,14 @@ async function AdminContent({ searchParams }: Props) {
     configured = queue !== null;
   } catch {
     configured = false;
+  }
+
+  let members: MemberRow[] = [];
+  let membersFailed = false;
+  try {
+    members = await searchMembers(q);
+  } catch {
+    membersFailed = true;
   }
 
   if (!configured || !queue) {
@@ -273,12 +294,100 @@ async function AdminContent({ searchParams }: Props) {
             ))
           )}
         </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+            Members
+          </h2>
+          <form
+            method="get"
+            action="/admin"
+            className="flex items-center gap-2"
+          >
+            <input
+              type="search"
+              name="q"
+              defaultValue={q}
+              placeholder="Search by handle"
+              aria-label="Search members by handle"
+              className="h-9 w-64 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+            />
+            <button
+              type="submit"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <Search className="size-4" aria-hidden /> Search
+            </button>
+          </form>
+          {membersFailed ? (
+            <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+              Member search is unavailable right now.
+            </div>
+          ) : members.length === 0 ? (
+            <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
+              No members match &ldquo;{q}&rdquo;.
+            </div>
+          ) : (
+            members.map((m) => <MemberRowCard key={m.id} member={m} q={q} />)
+          )}
+        </section>
       </div>
     </div>
   );
 }
 
-type Props = { searchParams: Promise<{ error?: string }> };
+type Props = { searchParams: Promise<{ error?: string; q?: string }> };
+
+function MemberRowCard({ member, q }: { member: MemberRow; q: string }) {
+  const banned = member.status === "removed";
+  return (
+    <article className="rounded-xl border bg-card p-4 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+        <span className="font-semibold text-foreground">@{member.handle}</span>
+        <span className="rounded-full bg-secondary px-2 py-0.5 font-medium text-secondary-foreground">
+          {member.role}
+        </span>
+        {banned ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-destructive/15 px-2 py-0.5 font-semibold text-destructive">
+            <Ban className="size-3" aria-hidden /> banned
+          </span>
+        ) : (
+          <span className="rounded-full bg-muted px-2 py-0.5">active</span>
+        )}
+        <span>· joined {timeAgo(member.created_at)}</span>
+      </div>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        {banned ? (
+          <form action={unbanMemberAction}>
+            <input type="hidden" name="userId" value={member.id} />
+            <input type="hidden" name="q" value={q} />
+            <button
+              type="submit"
+              className={buttonVariants({ variant: "outline", size: "sm" })}
+            >
+              <RotateCcw className="size-4" aria-hidden /> Lift ban
+            </button>
+          </form>
+        ) : (
+          <form action={banMemberAction}>
+            <input type="hidden" name="userId" value={member.id} />
+            <input type="hidden" name="q" value={q} />
+            <button
+              type="submit"
+              className={buttonVariants({ variant: "destructive", size: "sm" })}
+            >
+              <Ban className="size-4" aria-hidden /> Ban member
+            </button>
+          </form>
+        )}
+        <span className="text-[11px] text-muted-foreground">
+          A ban blocks new posts, replies, reviews, votes and verifications at
+          the database layer; existing content stays visible.
+        </span>
+      </div>
+    </article>
+  );
+}
 
 export default function AdminPage({ searchParams }: Props) {
   return (
@@ -286,8 +395,9 @@ export default function AdminPage({ searchParams }: Props) {
       <div className="flex flex-col gap-1">
         <h1 className="text-xl font-bold tracking-tight">Moderation queue</h1>
         <p className="text-sm text-muted-foreground">
-          Reports and verification decisions. Every action lands in the
-          mod_actions audit log; content is hidden or removed, never deleted.
+          Reports, verification decisions and member management. Every action
+          lands in the mod_actions audit log; content is hidden or removed,
+          never deleted.
         </p>
       </div>
       <div className="mt-5">

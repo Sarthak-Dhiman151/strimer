@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
 import { validateReviewInput } from "@/lib/review-validation";
+import { restrictedAccountCopy, viewerIsBanned } from "@/lib/moderation";
 
 export type ReviewFormState = { error?: string };
 
@@ -43,7 +44,12 @@ export async function submitReview(
       college_id: parsed.collegeId,
       ...parsed.value,
     });
-    if (error) return { error: friendlyDbError(error) };
+    if (error) {
+      if (error.code === "42501" && (await viewerIsBanned())) {
+        return { error: restrictedAccountCopy() };
+      }
+      return { error: friendlyDbError(error) };
+    }
   } catch (e) {
     if (e && typeof e === "object" && "digest" in e) throw e; // NEXT_REDIRECT
     return { error: friendlyDbError(e) };
@@ -76,13 +82,24 @@ export async function updateReview(
     } = await supabase.auth.getUser();
     if (!user) redirect("/login");
 
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from("reviews")
       .update(parsed.value)
       .eq("id", reviewId)
       .eq("user_id", user.id)
-      .eq("status", "visible");
+      .eq("status", "visible")
+      .select("id")
+      .maybeSingle();
     if (error) return { error: friendlyDbError(error) };
+    // A blocked update is a vacuous success (RLS hides the row → no error,
+    // zero rows): distinguish a ban from the review being moderated away.
+    if (!data) {
+      return {
+        error: (await viewerIsBanned())
+          ? restrictedAccountCopy()
+          : "That review is no longer editable.",
+      };
+    }
   } catch (e) {
     if (e && typeof e === "object" && "digest" in e) throw e; // NEXT_REDIRECT
     return { error: friendlyDbError(e) };

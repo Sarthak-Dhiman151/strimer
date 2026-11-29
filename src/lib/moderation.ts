@@ -23,6 +23,34 @@ export async function getViewerRole(): Promise<ViewerRole> {
   return (data?.role as ViewerRole | undefined) ?? null;
 }
 
+const RESTRICTED_COPY =
+  "Your account is restricted — you can't create or edit content. " +
+  "Contact the moderation team if you think this is a mistake.";
+
+/**
+ * True when the signed-in viewer's own users row is banned
+ * (status = 'removed'). Used by server actions to turn the RLS denial from
+ * migration 20261203090000 into a clear message.
+ */
+export async function viewerIsBanned(): Promise<boolean> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return false;
+  const { data } = await supabase
+    .from("users")
+    .select("status")
+    .eq("id", user.id)
+    .maybeSingle();
+  return data?.status === "removed";
+}
+
+/** Restricted-account copy shared by every write path. */
+export function restrictedAccountCopy(): string {
+  return RESTRICTED_COPY;
+}
+
 export function isModerator(role: ViewerRole): boolean {
   return role === "moderator" || role === "admin";
 }
@@ -361,4 +389,75 @@ export async function decideVerification(
     .maybeSingle();
   if (college?.slug) revalidate.push(`/c/${college.slug}`);
   return { ok: true, revalidate };
+}
+
+export type MemberRow = {
+  id: string;
+  handle: string;
+  role: "member" | "moderator" | "admin";
+  status: "visible" | "hidden" | "removed";
+  created_at: string;
+};
+
+/** Handle search for the /admin members section, via the service key. */
+export async function searchMembers(q: string): Promise<MemberRow[]> {
+  const admin = createAdminClient();
+  if (!admin) return [];
+  const { data, error } = await admin
+    .from("users")
+    .select("id, handle, role, status, created_at")
+    .ilike("handle", `%${q}%`)
+    .order("handle", { ascending: true })
+    .limit(20);
+  if (error) throw error;
+  return (data ?? []) as unknown as MemberRow[];
+}
+
+export type BanResult = { ok: boolean; error?: string };
+
+/**
+ * Ban (status → 'removed') or unban (status → 'visible') a member via the
+ * service key, with a mod_actions audit row. Staff and the acting moderator
+ * are protected; the resulting RLS guard (migration 20261203090000) blocks
+ * the banned member's writes at the database layer.
+ */
+export async function setMemberBan(
+  moderatorId: string,
+  userId: string,
+  ban: boolean,
+  note: string | null,
+): Promise<BanResult> {
+  const admin = createAdminClient();
+  if (!admin) return { ok: false, error: "moderation-unavailable" };
+
+  const { data: target } = await admin
+    .from("users")
+    .select("id, handle, role, status")
+    .eq("id", userId)
+    .maybeSingle();
+  if (!target) return { ok: false, error: "member-gone" };
+  if ((target as { role?: string } | null)?.role !== "member") {
+    return { ok: false, error: "staff-target" };
+  }
+  if (userId === moderatorId) return { ok: false, error: "self-target" };
+
+  const next = ban ? "removed" : "visible";
+  const current = (target as { status?: string } | null)?.status;
+  if (current === next) return { ok: false, error: "no-op" };
+
+  const { error } = await admin
+    .from("users")
+    .update({ status: next })
+    .eq("id", userId);
+  if (error) return { ok: false, error: "ban-failed" };
+
+  const handle = (target as { handle?: string } | null)?.handle ?? "member";
+  await admin.from("mod_actions").insert({
+    moderator_id: moderatorId,
+    action: ban ? "ban" : "unban",
+    target_type: "user",
+    target_id: userId,
+    note: `${ban ? "ban" : "unban"} @${handle}${note ? ` — ${note}` : ""}`,
+  });
+  return { ok: true };
 }
