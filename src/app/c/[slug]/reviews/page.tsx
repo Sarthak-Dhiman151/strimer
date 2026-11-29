@@ -104,7 +104,7 @@ function ReviewCard({
             >
               @{review.author?.handle ?? "member"}
             </Link>
-            <span className="flex items-center gap-0.5 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+            <span className="flex items-center gap-0.5 rounded-sm bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
               <Star className="size-3 fill-current" aria-hidden />
               Verified
             </span>
@@ -147,19 +147,19 @@ function ReviewCard({
 
       <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
         <span
-          className={`rounded-full px-2.5 py-1 font-medium ${review.would_choose_again ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}
+          className={`rounded-sm border px-2 py-0.5 font-medium ${review.would_choose_again ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"}`}
         >
           {review.would_choose_again
             ? "✓ Would choose again"
             : "✗ Would not choose again"}
         </span>
         {review.best_for ? (
-          <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
+          <span className="rounded-sm bg-muted px-2 py-0.5 text-muted-foreground">
             Best for: {review.best_for}
           </span>
         ) : null}
         {review.not_for ? (
-          <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">
+          <span className="rounded-sm bg-muted px-2 py-0.5 text-muted-foreground">
             Not for: {review.not_for}
           </span>
         ) : null}

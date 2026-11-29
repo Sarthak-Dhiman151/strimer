@@ -347,9 +347,9 @@ async function PostContent({ params, searchParams }: Props) {
               ← /c/{post.college?.slug ?? ""}
             </Link>
             <span
-              className={`ml-2 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase ${
+              className={`ml-2 rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] uppercase ${
                 post.flair === "question"
-                  ? "bg-primary/10 text-primary"
+                  ? "border-primary/30 bg-primary/10 text-primary"
                   : "bg-secondary text-secondary-foreground"
               }`}
             >

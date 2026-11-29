@@ -212,16 +212,16 @@ async function CollegeContent({ params }: Props) {
         </div>
         <div className="mt-3 flex flex-wrap gap-1.5 text-xs text-muted-foreground">
           {college.type ? (
-            <span className="rounded-full bg-secondary px-2.5 py-1 font-medium text-secondary-foreground capitalize">
+            <span className="rounded-sm border bg-background px-2 py-0.5 text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
               {college.type}
             </span>
           ) : null}
           {college.nirf_rank ? (
-            <span className="rounded-full bg-secondary px-2.5 py-1 font-medium text-secondary-foreground">
+            <span className="rounded-sm border bg-background px-2 py-0.5 text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
               NIRF #{college.nirf_rank}
             </span>
           ) : null}
-          <span className="rounded-full bg-secondary px-2.5 py-1 font-medium text-secondary-foreground">
+          <span className="rounded-sm border bg-background px-2 py-0.5 text-[11px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
             {feeRangeLabel(college.fee_min, college.fee_max)}
           </span>
         </div>
