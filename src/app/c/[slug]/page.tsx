@@ -93,9 +93,26 @@ function KeyFactsCard({ facts }: { facts: CollegeFact[] }) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
+  const { slug: raw } = await params;
+  const slug = decodeURIComponent(raw).toLowerCase();
+  try {
+    const college = await getCollegeBySlug(slug);
+    if (college) {
+      const where = college.city ? ` in ${college.city}` : "";
+      return {
+        title: `${college.name} — verified reviews & community`,
+        description: `Honest reviews and ratings from verified students and alumni of ${college.name}${where}, plus community answers and self-reported placement figures.`,
+        openGraph: {
+          title: `${college.name} — verified reviews & community · Strimer`,
+          description: `Verified student reviews, ratings and community for ${college.name}${where}.`,
+        },
+      };
+    }
+  } catch {
+    // Supabase not configured in this environment — fall back to the slug.
+  }
   return {
-    title: `${slug} · Strimer`,
+    title: `${slug} — verified reviews & community · Strimer`,
     description: `Verified student reviews, ratings and community for ${slug}.`,
   };
 }
