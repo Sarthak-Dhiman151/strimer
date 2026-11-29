@@ -48,6 +48,12 @@ export async function submitPlacementReport(
       offers_count: validated.value.offers_count,
     });
     if (error) {
+      if (error.message === "rate_limit:placement_report") {
+        return {
+          error:
+            "You've submitted several placement reports today. Try again tomorrow.",
+        };
+      }
       if (error.code === "42501") {
         return {
           error:

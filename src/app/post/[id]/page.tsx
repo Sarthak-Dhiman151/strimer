@@ -26,7 +26,11 @@ import { timeAgo, type ThreadComment } from "@/lib/community-helpers";
 
 type Props = {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ reply?: string; error?: string }>;
+  searchParams: Promise<{
+    reply?: string;
+    error?: string;
+    report_error?: string;
+  }>;
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -312,15 +316,22 @@ async function PostContent({ params, searchParams }: Props) {
       : sp.error === "reply-failed"
         ? "Your reply could not be saved. Please try again."
         : null;
+  const reportError =
+    sp.report_error === "rate-limit"
+      ? "You've filed several reports in the last 24 hours. The last one was not sent — try again tomorrow."
+      : sp.report_error
+        ? "The report could not be sent. Please try again."
+        : null;
+  const pageError = actionError ?? reportError;
 
   return (
     <div className="flex flex-col gap-5">
-      {actionError ? (
+      {pageError ? (
         <p
           role="alert"
           className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
         >
-          {actionError}
+          {pageError}
         </p>
       ) : null}
       {/* Post header */}
