@@ -110,7 +110,7 @@ insert into public.verifications (user_id, college_id, kind, method, branch, bat
 select is(
   (select count(*)::int from pg_class c join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and c.relrowsecurity),
-  13, 'row-level security is enabled on every public table');
+  14, 'row-level security is enabled on every public table');
 
 select is(
   (select count(*)::int from pg_policies where schemaname = 'public' and tablename = 'mod_actions'),

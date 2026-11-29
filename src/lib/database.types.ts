@@ -464,6 +464,46 @@ export type Database = {
           },
         ];
       };
+      review_edits: {
+        Row: {
+          edited_at: string;
+          editor_id: string;
+          id: string;
+          review_id: string;
+          snapshot: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          edited_at?: string;
+          editor_id: string;
+          id?: string;
+          review_id: string;
+          snapshot: NonNullable<Json>;
+        };
+        Update: {
+          edited_at?: string;
+          editor_id?: string;
+          id?: string;
+          review_id?: string;
+          snapshot?: NonNullable<Json>;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "review_edits_editor_id_fkey";
+            columns: ["editor_id"];
+            isOneToOne: false;
+            referencedRelation: "users";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "review_edits_review_id_fkey";
+            columns: ["review_id"];
+            isOneToOne: false;
+            referencedRelation: "reviews";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       reviews: {
         Row: {
           academics: number;
