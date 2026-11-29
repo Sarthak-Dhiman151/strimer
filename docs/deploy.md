@@ -51,7 +51,24 @@ Remaining in this section: **only step 5 (Resend SMTP)** — Supabase's built-in
 - `/login` with any email: OTP arrives via Resend; sign in and the header shows your handle.
 - `/verify`: pick a college, use an address on its `email_domains` list (the seeded Delhi institutions use their real public domains), confirm the code, land on the profile with the badge. A foreign domain must be rejected with the "not an accepted domain" error.
 
-## 5. After first deploy (checklist)
+## 5. Decision: verification is email-OTP only at launch (no ID uploads)
+
+**Decision (2026-11-29, Tier 2):** verification at launch uses ONLY the
+college-email OTP flow. The ID-fallback path stays in the schema
+(`verifications.method = 'id'` + `id_document_path`) and in the admin queue,
+but there is deliberately **no storage bucket, no user-facing upload UI and no
+moderator document viewer**. Until that is built (if ever), an ID-fallback
+verification is an admin-operated manual flow: the student sends proof through
+a support channel, a moderator decides, and the verification row is created
+via the service key with the document never stored on our servers.
+
+Why: the seeded Delhi institutions all use their real public email domains, so
+email OTP covers every launch college; storing government IDs creates a DPDP
+data-protection obligation the lawyer review hasn't cleared; and the storage
+bucket + signed-URL viewer is real work that nothing at launch needs. Revisit
+only if a college without usable email domains must be supported.
+
+## 6. After first deploy (checklist)
 
 - [ ] Turn on Supabase backups (staging) and confirm a restore works before production exists.
 - [ ] Add branch protection on `main` (PR required + the CI checks — now including the `pull_request` trigger, which works once this workflow file is on `main`).
