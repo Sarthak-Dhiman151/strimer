@@ -2,20 +2,22 @@
 
 This guide turns the app from local-only into a hosted staging environment. Budget ~30 minutes; steps marked **(you)** need the Supabase/Vercel/Resend dashboards, everything else is done in the repo.
 
-## 1. Supabase staging project
+## 1. Supabase staging project — ALREADY PROVISIONED (2026-11-25)
 
-1. **(you)** Create a project at supabase.com (name it `strimer-staging`). Note the **database password** and, from Project Settings → API: the **project URL**, **anon key**, **service role key** (server-only, never into the client bundle or git).
-2. Link the CLI and push the migrations:
-   ```bash
-   npx supabase@3.4.0 link --project-ref <ref>
-   npx supabase@3.4.0 db push          # applies supabase/migrations/*.sql in order
-   ```
-3. Seed staging with the fake data (safe — `.example` domains, fictional users):
-   ```bash
-   psql "$SUPABASE_DB_URL" -f supabase/seed.sql
-   ```
-   (`supabase db reset` is local-only; hosted seeding runs the same seed.sql through `psql` or the dashboard SQL editor.)
-4. **(you)** Auth settings (Authentication → URL Configuration): set Site URL to the staging Vercel URL (below) and add `https://<staging-domain>/**` to redirect URLs.
+The staging project exists and is fully initialised via the Supabase API — **no CLI linking, migration push, seeding or dashboard clicking is needed for steps 1.1–1.4**:
+
+- **Project**: `tilokgtaebgofurufxiy` (org `strimer`) — URL `https://tilokgtaebgofurufxiy.supabase.co`, DB host `db.tilokgtaebgofurufxiy.supabase.co`, region `ap-southeast-2` (Sydney), Postgres 17.
+- **Migrations**: all 6 files from `supabase/migrations/` applied in order (`init` → `email_verification` → `notification_triggers` → `rate_limits` → `launch_content` → `review_edit_log`); schema verified (14 RLS tables, 27 policies, 25 triggers).
+- **Staging seed**: loaded from `supabase/seed.sql` via the service role — 15 colleges, 62 sourced facts, 10 demo users, 8 verifications, 6 reviews, 4 placement reports, 22 posts, 10 comments, 21 votes, 4 follows, 1 open report; `u…109` (`meghna.iyer@gmail.example`) is the demo moderator; all accounts backdated so the new-account rate limit never fires in demo flows. (The compact staging set mirrors the repo seed's core content; the 300-post bulk filler is local-dev only.)
+- **Auth config**: Site URL `https://strimer-staging.vercel.app` (the anticipated staging domain — **update it via the dashboard if the actual Vercel domain differs**), redirect allow-list `https://strimer-staging.vercel.app/**` + `http://localhost:3000/**`, JWT expiry 3600s, email-only auth, signups on, OTP not auto-confirmed, refresh-token rotation on (reuse interval 10s).
+- **API keys**: legacy `anon` + `service_role` keys are active (plus new-style `sb_publishable_…` / `sb_secret_…` pairs). Copy their values from Project Settings → API (or the connector output) — the anon key is public by design, the service key never leaves the server.
+
+Remaining in this section: **only step 5 (Resend SMTP)** — Supabase's built-in email sender works for smoke tests but is rate-limited and unbranded.
+
+1. ~~Create a project~~ ✅ done (above).
+2. ~~Push migrations~~ ✅ done (above).
+3. ~~Seed staging~~ ✅ done (above).
+4. ~~Auth URL configuration~~ ✅ done (above; revisit only if the Vercel domain changes).
 5. **(you)** Email (Authentication → SMTP): enable custom SMTP with **Resend** credentials (step 3) so OTP emails come from your domain instead of Supabase's limited built-in sender.
 
 ## 2. Vercel
@@ -25,13 +27,13 @@ This guide turns the app from local-only into a hosted staging environment. Budg
 
    | Name                                                      | Value                                                                                                                        |
    | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-   | `NEXT_PUBLIC_SUPABASE_URL`                                | staging project URL                                                                                                          |
-   | `NEXT_PUBLIC_SUPABASE_ANON_KEY`                           | staging anon key                                                                                                             |
+   | `NEXT_PUBLIC_SUPABASE_URL`                                | `https://tilokgtaebgofurufxiy.supabase.co`                                                                                   |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY`                           | staging anon key (Project Settings → API; public by design)                                                                  |
    | `SUPABASE_SERVICE_ROLE_KEY`                               | staging service key (server-only; used later by moderation/admin code)                                                       |
    | `RESEND_API_KEY`                                          | from step 3                                                                                                                  |
    | `EMAIL_FROM`                                              | e.g. `Strimer <no-reply@yourdomain.com>`                                                                                     |
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` | Turnstile bot protection on login + new posts (live since the trust step; verification is skipped while the secret is unset) |
-   | `NEXT_PUBLIC_SITE_URL`                                    | the staging URL (e.g. `https://strimer-staging.vercel.app`) — used by sitemap.xml / robots.txt                               |
+   | `NEXT_PUBLIC_SITE_URL`                                    | `https://strimer-staging.vercel.app` (must match the actual staging domain) — used by sitemap.xml / robots.txt               |
 
 3. Every pull request gets a preview deployment; `main` deploys staging. Promotion to production is a separate Vercel project pointing at the production Supabase project — never share a database between environments.
 
