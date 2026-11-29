@@ -15,9 +15,19 @@ export const metadata: Metadata = {
     "Product-style college reviews from verified students and alumni, with Reddit-style communities. No fake reviews, no paid placement.",
 };
 
+/**
+ * Runs before paint: applies the stored (or system) theme to <html> so the
+ * first frame is already correct — no flash of light mode for dark users.
+ * Kept dependency-free on purpose (no next-themes).
+ */
+const THEME_BOOTSTRAP = `(function(){try{var s=localStorage.getItem("strimer-theme");var d=s?s==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches;var c=document.documentElement.classList;d?c.add("dark"):c.remove("dark");}catch(e){}})();`;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <Suspense fallback={<div className="h-14 border-b" />}>
           <SiteHeader />

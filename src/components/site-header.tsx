@@ -6,6 +6,7 @@ import { signOut } from "@/app/login/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getUnreadNotificationCount } from "@/lib/notifications";
 import { getOwnProfile } from "@/lib/profile";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export async function SiteHeader() {
   let handle: string | null = null;
@@ -21,25 +22,37 @@ export async function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-14 w-full max-w-3xl items-center justify-between gap-2 px-4">
-        <Link
-          href="/"
-          className="flex items-center gap-2 rounded-md font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <GraduationCap className="size-5" aria-hidden />
-          </span>
-          <span className="text-lg">Strimer</span>
-        </Link>
+    <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-md">
+      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4">
+        <div className="flex min-w-0 items-center gap-1">
+          <Link
+            href="/"
+            className="flex items-center gap-2 rounded-md pr-2 font-bold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+              <GraduationCap className="size-5" aria-hidden />
+            </span>
+            <span className="text-lg">Strimer</span>
+          </Link>
+          <nav
+            aria-label="Primary"
+            className="ml-2 hidden items-center gap-0.5 sm:flex"
+          >
+            <Link
+              href="/colleges"
+              className={buttonVariants({
+                variant: "ghost",
+                size: "sm",
+                className: "text-muted-foreground hover:text-foreground",
+              })}
+            >
+              Colleges
+            </Link>
+          </nav>
+        </div>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <Link
-            href="/colleges"
-            className={buttonVariants({ variant: "ghost", size: "sm" })}
-          >
-            Colleges
-          </Link>
+          <ThemeToggle />
           {handle ? (
             <>
               {moderator ? (
@@ -92,9 +105,21 @@ export async function SiteHeader() {
               </form>
             </>
           ) : (
-            <Link href="/login" className={buttonVariants({ size: "sm" })}>
-              Log in
-            </Link>
+            <>
+              <Link
+                href="/colleges"
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "sm",
+                  className: "sm:hidden",
+                })}
+              >
+                Colleges
+              </Link>
+              <Link href="/login" className={buttonVariants({ size: "sm" })}>
+                Log in
+              </Link>
+            </>
           )}
         </div>
       </div>
