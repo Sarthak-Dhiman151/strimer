@@ -1,3 +1,6 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { createClient } from "@/lib/supabase/server";
 
 export type CollegeCardData = {
@@ -118,7 +121,6 @@ export async function getCollegeBySlug(
 }
 
 export type FollowState = { following: boolean; signedIn: boolean };
-
 export type CollegeFact = {
   id: string;
   category: "about" | "fees" | "admission" | "placements" | "hostel";
@@ -160,4 +162,148 @@ export async function getFollowState(collegeId: string): Promise<FollowState> {
     .eq("college_id", collegeId);
   if (error) throw error;
   return { following: (count ?? 0) > 0, signedIn: true };
+}
+
+export type TrendingCollege = CollegeCardData & { trend_score: number };
+
+/**
+ * Trending score from real activity signals: reviews count triple (they are
+ * the product), community answers double, upvotes single. Computed over all
+ * visible content — the demo/launch dataset is small, so the counts are read
+ * directly and folded client-side instead of a maintenance-heavy SQL view.
+ */
+export function trendScore(
+  reviews: number,
+  comments: number,
+  votes: number,
+): number {
+  return reviews * 3 + comments * 2 + votes;
+}
+
+/** Top colleges by activity (all public data, anon-readable). */
+export async function listTrendingColleges(
+  limit = 6,
+): Promise<TrendingCollege[]> {
+  const supabase = await createClient();
+
+  const [collegesRes, reviewsRes, postsRes, commentsRes, votesRes] =
+    await Promise.all([
+      supabase
+        .from("colleges")
+        .select(
+          "id, slug, name, city, state, type, nirf_rank, fee_min, fee_max, rating_cache, review_count",
+        ),
+      supabase.from("reviews").select("id, college_id").eq("status", "visible"),
+      supabase.from("posts").select("id, college_id").eq("status", "visible"),
+      supabase.from("comments").select("id, post_id").eq("status", "visible"),
+      supabase.from("votes").select("target_type, target_id"),
+    ]);
+  if (collegesRes.error) throw collegesRes.error;
+  if (reviewsRes.error) throw reviewsRes.error;
+  if (postsRes.error) throw postsRes.error;
+  if (commentsRes.error) throw commentsRes.error;
+  if (votesRes.error) throw votesRes.error;
+
+  const colleges = (collegesRes.data ?? []) as CollegeCardData[];
+
+  const collegeByPost = new Map<string, string>();
+  for (const p of (postsRes.data ?? []) as Array<{
+    id: string;
+    college_id: string;
+  }>) {
+    collegeByPost.set(p.id, p.college_id);
+  }
+
+  const commentCollege = new Map<string, string>();
+  for (const c of (commentsRes.data ?? []) as Array<{
+    id: string;
+    post_id: string;
+  }>) {
+    commentCollege.set(c.id, collegeByPost.get(c.post_id) ?? "");
+  }
+
+  const reviewCollege = new Map<string, string>();
+  for (const r of (reviewsRes.data ?? []) as Array<{
+    id: string;
+    college_id: string;
+  }>) {
+    reviewCollege.set(r.id, r.college_id);
+  }
+
+  const reviewsPer = new Map<string, number>();
+  for (const r of (reviewsRes.data ?? []) as Array<{ college_id: string }>) {
+    reviewsPer.set(r.college_id, (reviewsPer.get(r.college_id) ?? 0) + 1);
+  }
+
+  const commentsPer = new Map<string, number>();
+  for (const c of (commentsRes.data ?? []) as Array<{
+    id: string;
+    post_id: string;
+  }>) {
+    const collegeId = collegeByPost.get(c.post_id);
+    if (collegeId) {
+      commentsPer.set(collegeId, (commentsPer.get(collegeId) ?? 0) + 1);
+    }
+  }
+
+  const votesPer = new Map<string, number>();
+  for (const v of (votesRes.data ?? []) as Array<{
+    target_type: "post" | "comment" | "review";
+    target_id: string;
+  }>) {
+    let collegeId: string | undefined;
+    if (v.target_type === "post") {
+      collegeId = collegeByPost.get(v.target_id);
+    } else if (v.target_type === "comment") {
+      // comment → its post → the college (post ids are also comment ids' owners)
+      collegeId = commentCollege.get(v.target_id);
+    } else {
+      collegeId = reviewCollege.get(v.target_id);
+    }
+    if (collegeId) votesPer.set(collegeId, (votesPer.get(collegeId) ?? 0) + 1);
+  }
+
+  return colleges
+    .map((c) => ({
+      ...c,
+      trend_score: trendScore(
+        reviewsPer.get(c.id) ?? 0,
+        commentsPer.get(c.id) ?? 0,
+        votesPer.get(c.id) ?? 0,
+      ),
+    }))
+    .sort(
+      (a, b) => b.trend_score - a.trend_score || a.name.localeCompare(b.name),
+    )
+    .slice(0, limit)
+    .filter((c) => c.trend_score > 0);
+}
+
+let collegeImageCache: Set<string> | null = null;
+
+/** Slugs that have a campus photo in public/colleges (checked once per process). */
+function collegeImageSet(): Set<string> {
+  if (!collegeImageCache) {
+    const dir = path.join(process.cwd(), "public", "colleges");
+    collegeImageCache = new Set(
+      fs.existsSync(dir)
+        ? fs
+            .readdirSync(dir)
+            .filter((f) => f.endsWith(".jpg"))
+            .map((f) => `/colleges/${f}`)
+        : [],
+    );
+  }
+  return collegeImageCache;
+}
+
+/**
+ * Campus photo path for a college, or null when there is none (the card falls
+ * back to a monogram tile). Images are part of the repo (public/colleges),
+ * sources listed in docs/college-images.md.
+ */
+export function collegeImage(slug: string): string | null {
+  return collegeImageSet().has(`/colleges/${slug}.jpg`)
+    ? `/colleges/${slug}.jpg`
+    : null;
 }

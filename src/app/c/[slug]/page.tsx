@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
+  collegeImage,
   getCollegeBySlug,
   getCollegeFacts,
   getFollowState,
@@ -176,15 +177,28 @@ async function CollegeContent({ params }: Props) {
   }
 
   const rating = ratingDisplay(college.rating_cache, college.review_count);
+  const image = collegeImage(college.slug);
 
   return (
     <div className="flex flex-col gap-5">
-      {/* Hero */}
+      {/* Hero — campus photo banner with the identity block below it */}
       <div>
+        {image ? (
+          <div className="relative mb-4 h-44 w-full overflow-hidden rounded-xl border bg-muted sm:h-56">
+            {/* eslint-disable-next-line @next/next/no-img-element -- local static asset */}
+            <img
+              src={image}
+              alt={`${college.name} campus`}
+              className="size-full object-cover"
+            />
+          </div>
+        ) : null}
         <div className="flex items-start gap-3">
-          <span className="hidden size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground sm:flex">
-            <Building2 className="size-6" aria-hidden />
-          </span>
+          {!image ? (
+            <span className="hidden size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground sm:flex">
+              <Building2 className="size-6" aria-hidden />
+            </span>
+          ) : null}
           <div className="min-w-0">
             <h1 className="text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
               {college.name}

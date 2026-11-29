@@ -5,7 +5,7 @@ import { GraduationCap, ShieldCheck } from "lucide-react";
 export function SiteFooter() {
   return (
     <footer className="mt-16 border-t bg-card">
-      <div className="mx-auto grid w-full max-w-3xl gap-8 px-4 py-10 sm:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10 sm:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <div className="flex items-center gap-2 font-bold">
             <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">

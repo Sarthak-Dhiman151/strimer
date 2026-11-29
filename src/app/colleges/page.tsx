@@ -7,6 +7,7 @@ import { Building2, SlidersHorizontal, X } from "lucide-react";
 import { CollegeCard } from "@/components/college-card";
 import { Button } from "@/components/ui/button";
 import {
+  collegeImage,
   listColleges,
   listCollegeStates,
   type CollegeFilters,
@@ -192,9 +193,9 @@ async function CollegesContent({
           ) : null}
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {colleges.map((c) => (
-            <CollegeCard key={c.id} college={c} />
+            <CollegeCard key={c.id} college={c} image={collegeImage(c.slug)} />
           ))}
         </div>
       )}
@@ -208,7 +209,7 @@ export default function CollegesPage({
   searchParams: SearchParams;
 }) {
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-8">
+    <div className="mx-auto w-full max-w-5xl px-4 py-8">
       <h1 className="text-2xl font-bold tracking-tight">Colleges</h1>
       <p className="mt-1 mb-6 text-sm text-muted-foreground">
         Every rating comes from verified students and alumni. A college&apos;s
