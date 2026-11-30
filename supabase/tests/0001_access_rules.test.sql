@@ -305,11 +305,18 @@ select is(
   (select karma from public.users where id = 'aaa00000-0000-4000-8000-0000000000a1'),
   1, 'karma equals upvotes received');
 
-select is(pg_temp.try_action($ta$
+-- migration 20261204090000: downvotes are now allowed (value -1); the score
+-- must reflect the SUM of vote directions
+select pg_temp.as_user($ta$
   insert into public.votes (user_id, target_type, target_id, value)
   values ('aaa00000-0000-4000-8000-0000000000a1', 'post', 'ddd00000-0000-4000-8000-0000000000d1', -1)
-$ta$, 'aaa00000-0000-4000-8000-0000000000a1'), '42501',
-  'downvotes are blocked (upvote-only MVP)');
+$ta$, 'aaa00000-0000-4000-8000-0000000000a1');
+
+select is(
+  (select score || '/' || karma from public.posts p
+    join public.users u on u.id = p.user_id
+    where p.id = 'ddd00000-0000-4000-8000-0000000000d1'),
+  '0/0', 'downvote subtracts: score and karma reflect the sum of directions');
 
 select pg_temp.as_user($ta$
   update public.posts set accepted_comment_id = 'eee00000-0000-4000-8000-0000000000e1'

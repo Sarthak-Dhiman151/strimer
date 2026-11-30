@@ -114,11 +114,12 @@ export async function updateReview(
   redirect("/colleges");
 }
 
-/** Toggle the viewer's "Helpful" upvote on a review (votes RLS: own rows). */
+/** Vote on a review's helpfulness: up, down, or toggle off. */
 export async function toggleHelpful(formData: FormData): Promise<void> {
   const targetId = String(formData.get("reviewId") ?? "");
   const slug = String(formData.get("slug") ?? "");
-  const voted = String(formData.get("voted") ?? "") === "1";
+  const direction = String(formData.get("direction") ?? "1") === "-1" ? -1 : 1;
+  const current = Number(formData.get("current") ?? "0");
   if (!targetId) return;
 
   const supabase = await createClient();
@@ -127,17 +128,27 @@ export async function toggleHelpful(formData: FormData): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  if (voted) {
+  if (current === direction) {
     await supabase
       .from("votes")
       .delete()
       .eq("user_id", user.id)
       .eq("target_type", "review")
       .eq("target_id", targetId);
-  } else {
+  } else if (current === 1 || current === -1) {
     await supabase
       .from("votes")
-      .insert({ user_id: user.id, target_type: "review", target_id: targetId });
+      .update({ value: direction })
+      .eq("user_id", user.id)
+      .eq("target_type", "review")
+      .eq("target_id", targetId);
+  } else {
+    await supabase.from("votes").insert({
+      user_id: user.id,
+      target_type: "review",
+      target_id: targetId,
+      value: direction,
+    });
   }
 
   if (slug) {

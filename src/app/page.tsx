@@ -1,62 +1,16 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import {
-  ArrowRight,
-  BadgeCheck,
-  Building2,
-  Search,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
-import { collegeImage, listTrendingColleges } from "@/lib/colleges";
-
-const PROOF = [
-  {
-    icon: BadgeCheck,
-    stat: "100%",
-    label: "of reviewers are verified students or alumni",
-  },
-  {
-    icon: Star,
-    stat: "6",
-    label: "aspect ratings in every review, from academics to value",
-  },
-  {
-    icon: ShieldCheck,
-    stat: "₹0",
-    label: "paid placement — colleges cannot buy a better rating",
-  },
-];
-
-const STEPS = [
-  {
-    title: "Seniors verify with their college email",
-    body: "A one-time code to an official college domain earns the verified badge. No verification, no review — that is the whole trick.",
-  },
-  {
-    title: "Reviews read like product reviews",
-    body: "Six aspect ratings, pros and cons, and a straight verdict: would you choose this college again? Not an essay — a scorecard.",
-  },
-  {
-    title: "Aspirants ask, seniors answer",
-    body: "Every college gets a community. Questions get answers from verified seniors, and the best answer is pinned for the next aspirant.",
-  },
-];
-
-function Star({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      aria-hidden
-      className={className}
-    >
-      <path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6L12 2z" />
-    </svg>
-  );
-}
+import {
+  collegeImage,
+  listTrendingColleges,
+  type TrendingCollege,
+} from "@/lib/colleges";
+import { listLatestActivity, type ActivityItem } from "@/lib/activity";
+import { timeAgo } from "@/lib/community-helpers";
 
 const KICKER =
   "text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase";
@@ -70,14 +24,14 @@ function RowThumb({ slug, name }: { slug: string; name: string }) {
         src={img}
         alt=""
         loading="lazy"
-        className="size-14 shrink-0 rounded-md border object-cover"
+        className="size-10 shrink-0 rounded-sm border object-cover"
       />
     );
   }
   return (
     <span
       aria-hidden
-      className="flex size-14 shrink-0 items-center justify-center rounded-md border bg-secondary text-sm font-bold text-primary"
+      className="flex size-10 shrink-0 items-center justify-center rounded-sm border bg-secondary text-xs font-bold text-primary"
     >
       {name
         .split(/\s+/)
@@ -85,6 +39,37 @@ function RowThumb({ slug, name }: { slug: string; name: string }) {
         .map((w) => w[0])
         .join("")}
     </span>
+  );
+}
+
+function SectionHead({
+  kicker,
+  title,
+  href,
+  linkLabel,
+}: {
+  kicker: string;
+  title: string;
+  href: string;
+  linkLabel: string;
+}) {
+  return (
+    <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-3">
+      <div>
+        <p className={KICKER}>{kicker}</p>
+        <h2 className="mt-1 text-lg font-bold tracking-tight">{title}</h2>
+      </div>
+      <Link
+        href={href}
+        className="group flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+      >
+        {linkLabel}
+        <ArrowRight
+          className="size-3.5 transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </Link>
+    </div>
   );
 }
 
@@ -98,28 +83,15 @@ async function TrendingColleges() {
   }
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-4 py-10 sm:py-12">
-      <div className="flex flex-wrap items-end justify-between gap-3 border-b pb-4">
-        <div>
-          <p className={KICKER}>Most active right now</p>
-          <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-[28px]">
-            Trending colleges
-          </h2>
-        </div>
-        <Link
-          href="/colleges"
-          className="group flex items-center gap-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
-        >
-          The full directory
-          <ArrowRight
-            className="size-4 transition-transform group-hover:translate-x-0.5"
-            aria-hidden
-          />
-        </Link>
-      </div>
-
+    <section className="mx-auto w-full max-w-3xl px-4 py-8">
+      <SectionHead
+        kicker="Most active right now"
+        title="Trending colleges"
+        href="/colleges"
+        linkLabel="The full directory"
+      />
       {failed ? (
-        <p className="py-8 text-sm text-muted-foreground">
+        <p className="py-6 text-sm text-muted-foreground">
           Trending is unavailable in this environment —{" "}
           <Link href="/colleges" className="underline underline-offset-4">
             browse the directory
@@ -127,28 +99,28 @@ async function TrendingColleges() {
           instead.
         </p>
       ) : trending.length === 0 ? (
-        <p className="py-8 text-sm text-muted-foreground">
+        <p className="py-6 text-sm text-muted-foreground">
           No activity yet — be the first to review or ask a question.
         </p>
       ) : (
         <ol>
-          {trending.map((c, i) => {
+          {trending.map((c: TrendingCollege, i) => {
             const visible = c.rating_cache !== null && c.review_count >= 5;
             return (
               <li key={c.id} className="border-b last:border-b-0">
                 <Link
                   href={`/c/${c.slug}`}
-                  className="group -mx-3 flex items-center gap-4 rounded-md px-3 py-3.5 transition-colors hover:bg-accent/50 sm:gap-5"
+                  className="group -mx-3 flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-accent/50 sm:gap-3.5"
                 >
                   <span
                     aria-hidden
-                    className="w-6 shrink-0 text-center text-xl leading-none font-bold text-muted-foreground/60 tabular-nums"
+                    className="w-5 shrink-0 text-center text-base leading-none font-bold text-muted-foreground/60 tabular-nums"
                   >
                     {i + 1}
                   </span>
                   <RowThumb slug={c.slug} name={c.name} />
                   <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-[17px] leading-snug font-semibold decoration-primary/50 underline-offset-4 group-hover:underline">
+                    <h3 className="truncate text-[15px] leading-snug font-semibold decoration-primary/50 underline-offset-4 group-hover:underline">
                       {c.name}
                     </h3>
                     <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground tabular-nums">
@@ -156,14 +128,6 @@ async function TrendingColleges() {
                         {[c.city, c.state].filter(Boolean).join(", ") ||
                           "India"}
                       </span>
-                      {c.nirf_rank ? (
-                        <>
-                          <span aria-hidden className="text-border">
-                            ·
-                          </span>
-                          <span>NIRF #{c.nirf_rank}</span>
-                        </>
-                      ) : null}
                       <span aria-hidden className="text-border">
                         ·
                       </span>
@@ -171,37 +135,34 @@ async function TrendingColleges() {
                         {c.review_count}{" "}
                         {c.review_count === 1 ? "review" : "reviews"}
                       </span>
+                      {visible ? (
+                        <>
+                          <span aria-hidden className="text-border">
+                            ·
+                          </span>
+                          <span className="font-medium text-foreground">
+                            ★ {c.rating_cache?.toFixed(1)}
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <span aria-hidden className="text-border">
+                            ·
+                          </span>
+                          <span>rating hidden</span>
+                        </>
+                      )}
                     </p>
                   </div>
-                  <div className="hidden w-20 shrink-0 text-right sm:block">
-                    {visible ? (
-                      <>
-                        <div className="text-lg leading-none font-bold tabular-nums">
-                          {c.rating_cache?.toFixed(1)}
-                          <span className="text-xs font-normal text-muted-foreground">
-                            /5
-                          </span>
-                        </div>
-                        <div className="mt-1 text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
-                          score
-                        </div>
-                      </>
-                    ) : (
-                      <span className="text-[10px] leading-tight tracking-wide text-muted-foreground uppercase">
-                        rating
-                        <br />
-                        hidden
-                      </span>
-                    )}
-                  </div>
-                  <div className="w-14 shrink-0 text-right">
-                    <div className="text-lg leading-none font-bold text-primary tabular-nums">
-                      {c.trend_score}
-                    </div>
-                    <div className="mt-1 text-[10px] tracking-[0.12em] text-muted-foreground uppercase">
-                      pts
-                    </div>
-                  </div>
+                  <span
+                    aria-label={`${c.trend_score} trend points`}
+                    className="flex shrink-0 items-center gap-1 text-sm font-bold text-primary tabular-nums"
+                  >
+                    <span aria-hidden className="text-[11px]">
+                      ▲
+                    </span>
+                    {c.trend_score}
+                  </span>
                 </Link>
               </li>
             );
@@ -212,40 +173,105 @@ async function TrendingColleges() {
   );
 }
 
+const KIND_LABEL: Record<ActivityItem["kind"], string> = {
+  review: "Review",
+  post: "Thread",
+};
+
+function ActivityRow({ item }: { item: ActivityItem }) {
+  const href =
+    item.kind === "post"
+      ? `/post/${item.id}`
+      : `/c/${item.collegeSlug}/reviews`;
+  return (
+    <div className="border-b last:border-b-0">
+      <div className="-mx-3 flex items-center gap-3 rounded-md px-3 py-2.5 hover:bg-accent/50">
+        <span
+          className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] uppercase ${
+            item.kind === "review"
+              ? "border-primary/30 text-primary"
+              : "border-border text-muted-foreground"
+          }`}
+        >
+          {KIND_LABEL[item.kind]}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-[15px] leading-snug font-medium">
+            <Link
+              href={href}
+              className="decoration-primary/50 underline-offset-4 hover:underline"
+            >
+              {item.title}
+            </Link>
+          </h3>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground tabular-nums">
+            {item.collegeName}
+            {" · "}
+            {timeAgo(item.createdAt)}
+            {item.kind === "review"
+              ? ` · ★ ${item.score.toFixed(1)}`
+              : ` · ${item.score} ${item.score === 1 ? "point" : "points"}`}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function LatestActivity() {
+  let items: ActivityItem[] = [];
+  let failed = false;
+  try {
+    items = await listLatestActivity(8);
+  } catch {
+    failed = true;
+  }
+
+  return (
+    <section className="mx-auto w-full max-w-3xl px-4 pb-10">
+      <SectionHead
+        kicker="Fresh from the community"
+        title="Latest reviews &amp; questions"
+        href="/colleges"
+        linkLabel="All colleges"
+      />
+      {failed ? (
+        <p className="py-6 text-sm text-muted-foreground">
+          The live feed is unavailable right now.
+        </p>
+      ) : items.length === 0 ? (
+        <p className="py-6 text-sm text-muted-foreground">
+          Nothing here yet — reviews and questions land here as they are posted.
+        </p>
+      ) : (
+        <div className="pt-1">
+          {items.map((item) => (
+            <ActivityRow key={`${item.kind}-${item.id}`} item={item} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function HomePage() {
   return (
     <div>
-      {/* Masthead hero — plain ink on paper, no theatrics */}
-      <section className="border-b">
-        <div className="mx-auto w-full max-w-3xl px-4 pt-14 pb-12 sm:pt-16">
-          <p className={KICKER}>
-            Independent · verified-student reviews · Indian colleges
-          </p>
-          <h1 className="mt-4 max-w-2xl text-[34px] leading-[1.15] font-bold tracking-tight sm:text-[42px]">
-            Real college reviews from verified students. Real answers from real
-            seniors.
+      {/* Compact intro — one sentence and straight into the feed */}
+      <section className="border-b bg-card">
+        <div className="mx-auto w-full max-w-3xl px-4 pt-10 pb-8">
+          <h1 className="text-[26px] leading-tight font-bold tracking-tight sm:text-[30px]">
+            Real college reviews from verified students.
           </h1>
-          <p className="mt-4 max-w-xl text-[17px] leading-relaxed text-muted-foreground">
-            Structured ratings and honest discussion — in one place, searchable,
-            and impossible for colleges to game.
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-muted-foreground">
+            Structured scorecards and honest discussion for Indian colleges —
+            independent and impossible to game.
           </p>
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Link href="/colleges" className={buttonVariants({ size: "lg" })}>
-              Browse colleges
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
-            <Link
-              href="/verify"
-              className={buttonVariants({ variant: "outline", size: "lg" })}
-            >
-              I&apos;m a student — get verified
-            </Link>
-          </div>
           {/* No-JS search straight into the directory */}
           <form
             method="get"
             action="/colleges"
-            className="mt-8 flex max-w-md items-center gap-2"
+            className="mt-5 flex max-w-md items-center gap-2"
             role="search"
           >
             <div className="relative flex-1">
@@ -258,7 +284,7 @@ export default function HomePage() {
                 name="q"
                 placeholder="Find a college, e.g. IIT Delhi"
                 aria-label="Search colleges"
-                className="h-11 w-full rounded-md border border-input bg-card pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+                className="h-10 w-full rounded-md border border-input bg-background pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
               />
             </div>
             <button
@@ -268,119 +294,53 @@ export default function HomePage() {
               Search
             </button>
           </form>
+          <p className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+            <Link
+              href="/colleges"
+              className="group flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Browse colleges
+              <ArrowRight
+                className="size-3.5 transition-transform group-hover:translate-x-0.5"
+                aria-hidden
+              />
+            </Link>
+            <Link
+              href="/verify"
+              className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              I&apos;m a student — get verified
+            </Link>
+          </p>
         </div>
       </section>
 
-      {/* Trending — the front page is the directory, not a pitch */}
       <Suspense
         fallback={
-          <div className="mx-auto w-full max-w-5xl px-4 py-10">
-            <div className="h-64 animate-pulse rounded-md bg-muted" />
+          <div className="mx-auto w-full max-w-3xl px-4 py-8">
+            <div className="h-52 animate-pulse rounded-md bg-muted" />
           </div>
         }
       >
         <TrendingColleges />
       </Suspense>
 
-      {/* Proof band — ruled, tabular */}
-      <section className="border-y bg-card">
-        <div className="mx-auto grid w-full max-w-5xl sm:grid-cols-3">
-          {PROOF.map(({ icon: Icon, stat, label }, i) => (
-            <div
-              key={stat}
-              className={`flex items-start gap-3.5 px-4 py-7 sm:px-8 ${i > 0 ? "border-t sm:border-t-0 sm:border-l" : ""} border-border`}
-            >
-              <Icon
-                className="mt-1 size-5 shrink-0 text-primary"
-                strokeWidth={1.75}
-                aria-hidden
-              />
-              <div>
-                <div className="text-[26px] leading-none font-bold tracking-tight tabular-nums">
-                  {stat}
-                </div>
-                <p className="mt-1.5 max-w-[26ch] text-[13px] leading-snug text-muted-foreground">
-                  {label}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="mx-auto w-full max-w-5xl px-4 py-12">
-        <p className={KICKER}>The method</p>
-        <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-[28px]">
-          How it works
-        </h2>
-        <div className="mt-8 grid gap-x-8 gap-y-6 sm:grid-cols-3">
-          {STEPS.map(({ title, body }, i) => (
-            <div key={title} className="border-t pt-4">
-              <div className="text-2xl leading-none font-bold text-primary/70 tabular-nums">
-                {String(i + 1).padStart(2, "0")}
-              </div>
-              <h3 className="mt-3 text-[17px] leading-snug font-semibold">
-                {title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                {body}
-              </p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Trust */}
-      <section className="border-t bg-card">
-        <div className="mx-auto w-full max-w-5xl px-4 py-12">
-          <div className="flex items-start gap-4">
-            <span className="hidden size-11 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground sm:flex">
-              <ShieldCheck className="size-5" aria-hidden />
-            </span>
-            <div>
-              <p className={KICKER}>Why you can trust a score here</p>
-              <h2 className="mt-1.5 text-2xl font-bold tracking-tight sm:text-[28px]">
-                Trust is the product
-              </h2>
-              <ul className="mt-5 flex flex-col gap-3 text-sm leading-relaxed">
-                <li className="flex items-start gap-2.5">
-                  <BadgeCheck
-                    className="mt-0.5 size-4 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                  Every review is tied to an approved college-email verification
-                  — one review per person per college.
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <Building2
-                    className="mt-0.5 size-4 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                  Ratings appear only after 5 verified reviews, so one angry
-                  senior cannot set the narrative.
-                </li>
-                <li className="flex items-start gap-2.5">
-                  <ShieldCheck
-                    className="mt-0.5 size-4 shrink-0 text-primary"
-                    aria-hidden
-                  />
-                  Content is never silently deleted — moderation is logged and
-                  visible states are honest.
-                </li>
-              </ul>
-              <div className="mt-7">
-                <Link
-                  href="/colleges"
-                  className={buttonVariants({ variant: "outline" })}
-                >
-                  See the colleges
-                  <ArrowRight className="size-4" aria-hidden />
-                </Link>
-              </div>
-            </div>
+      <Suspense
+        fallback={
+          <div className="mx-auto w-full max-w-3xl px-4 pb-10">
+            <div className="h-52 animate-pulse rounded-md bg-muted" />
           </div>
-        </div>
+        }
+      >
+        <LatestActivity />
+      </Suspense>
+
+      {/* One quiet trust line instead of a marketing tail */}
+      <section className="border-t bg-card">
+        <p className="mx-auto w-full max-w-3xl px-4 py-5 text-[13px] leading-relaxed text-muted-foreground">
+          Every reviewer is verified by an official college email — ratings
+          unlock after 5 reviews, and moderation is logged, never silent.
+        </p>
       </section>
     </div>
   );

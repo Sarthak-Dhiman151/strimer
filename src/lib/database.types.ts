@@ -732,6 +732,7 @@ export type Database = {
         Args: { p_college_id: string };
         Returns: boolean;
       };
+      is_active_member: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_moderator: { Args: Record<PropertyKey, never>; Returns: boolean };
       notify_insert: {
         Args: {

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { ArrowBigUp, BadgeCheck, Pin } from "lucide-react";
+import { BadgeCheck, Pin } from "lucide-react";
 
 import {
   acceptAnswer,
@@ -12,6 +12,7 @@ import {
   togglePostVote,
 } from "@/app/c/[slug]/community/actions";
 import { ReportForm } from "@/components/report-form";
+import { VoteControl } from "@/components/vote-control";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -51,77 +52,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: "Post · Strimer" };
 }
 
-function VoteBox({
-  voteAction,
-  targetId,
-  postId,
-  slug,
-  score,
-  voted,
-  signedIn,
-  size = "base",
-}: {
-  voteAction: (formData: FormData) => Promise<void>;
-  targetId: string;
-  postId?: string;
-  slug?: string;
-  score: number;
-  voted: boolean;
-  signedIn: boolean;
-  size?: "base" | "small";
-}) {
-  return (
-    <form
-      action={signedIn ? voteAction : undefined}
-      className={
-        size === "small"
-          ? "flex flex-col items-center gap-0.5 pt-1"
-          : "flex w-14 shrink-0 flex-col items-center rounded-lg bg-muted py-2"
-      }
-    >
-      <input type="hidden" name="commentId" value={targetId} />
-      <input type="hidden" name="postId" value={postId ?? targetId} />
-      <input type="hidden" name="slug" value={slug ?? ""} />
-      <input type="hidden" name="voted" value={voted ? "1" : "0"} />
-      {signedIn ? (
-        <Button
-          type="submit"
-          variant="ghost"
-          size="icon"
-          aria-label={voted ? "Remove upvote" : "Upvote"}
-          className={voted ? "text-primary" : "text-muted-foreground"}
-        >
-          <ArrowBigUp
-            className={size === "small" ? "size-4" : "size-6"}
-            aria-hidden
-            fill={voted ? "currentColor" : "none"}
-          />
-        </Button>
-      ) : (
-        <Link
-          href="/login"
-          aria-label="Log in to upvote"
-          className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
-        >
-          <ArrowBigUp
-            className={size === "small" ? "size-4" : "size-6"}
-            aria-hidden
-          />
-        </Link>
-      )}
-      <span
-        className={
-          size === "small"
-            ? "text-xs font-semibold"
-            : "text-base leading-none font-bold"
-        }
-      >
-        {score}
-      </span>
-    </form>
-  );
-}
-
 function CommentItem({
   comment,
   postId,
@@ -142,7 +72,7 @@ function CommentItem({
   acceptedId: string | null;
   isAsker: boolean;
   highlightId: string | null;
-  votedComments: Set<string>;
+  votedComments: Map<string, number>;
   viewerId: string | null;
 }) {
   const isAccepted = acceptedId === comment.id;
@@ -169,13 +99,15 @@ function CommentItem({
           </p>
         ) : null}
         <div className="flex gap-3">
-          <VoteBox
-            voteAction={toggleCommentVote}
-            targetId={comment.id}
-            postId={postId}
-            slug={slug}
+          <VoteControl
+            action={toggleCommentVote}
+            hidden={{
+              commentId: comment.id,
+              postId,
+              slug: slug ?? "",
+            }}
             score={comment.score}
-            voted={votedComments.has(comment.id)}
+            myVote={votedComments.get(comment.id) ?? 0}
             signedIn={signedIn}
             size="small"
           />
@@ -261,8 +193,8 @@ async function PostContent({ params, searchParams }: Props) {
   let comments: ThreadComment<CommentRow>[] = [];
   let viewer = { signedIn: false, userId: null as string | null };
   let verified = new Set<string>();
-  let votedComments = new Set<string>();
-  let postVoted = false;
+  let votedComments = new Map<string, number>();
+  let postVoted = 0;
   try {
     post = await getPostById(id);
     if (post) {
@@ -287,7 +219,7 @@ async function PostContent({ params, searchParams }: Props) {
         getVerifiedUserIds(post.college_id, authorIds),
       ]);
       votedComments = votesC;
-      postVoted = votesP.has(post.id);
+      postVoted = votesP.get(post.id) ?? 0;
       verified = v;
     }
   } catch {
@@ -364,12 +296,11 @@ async function PostContent({ params, searchParams }: Props) {
               {post.comment_count === 1 ? "reply" : "replies"}
             </p>
           </div>
-          <VoteBox
-            voteAction={togglePostVote}
-            targetId={post.id}
-            slug={post.college?.slug ?? ""}
+          <VoteControl
+            action={togglePostVote}
+            hidden={{ postId: post.id, slug: post.college?.slug ?? "" }}
             score={post.score}
-            voted={postVoted}
+            myVote={postVoted}
             signedIn={viewer.signedIn}
           />
         </div>

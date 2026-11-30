@@ -171,24 +171,29 @@ export async function getViewerReviewState(
   };
 }
 
-/** Review ids the current viewer has already upvoted ("Helpful"). */
+/** Review ids the current viewer has voted on, with direction (1 or -1). */
 export async function getViewerVotedReviewIds(
   reviewIds: string[],
-): Promise<Set<string>> {
-  if (reviewIds.length === 0) return new Set();
+): Promise<Map<string, number>> {
+  if (reviewIds.length === 0) return new Map();
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return new Set();
+  if (!user) return new Map();
   const { data, error } = await supabase
     .from("votes")
-    .select("target_id")
+    .select("target_id, value")
     .eq("user_id", user.id)
     .eq("target_type", "review")
     .in("target_id", reviewIds);
   if (error) throw error;
-  return new Set((data ?? []).map((v) => v.target_id));
+  return new Map(
+    ((data ?? []) as Array<{ target_id: string; value: number }>).map((v) => [
+      v.target_id,
+      v.value,
+    ]),
+  );
 }
 
 /** One review by id (for edit prefill). */

@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
-import { MessageSquarePlus, PenLine, Star, ThumbsUp } from "lucide-react";
+import { MessageSquarePlus, PenLine, Star } from "lucide-react";
 
 import { toggleHelpful } from "@/app/review/actions";
+import { VoteControl } from "@/components/vote-control";
 import { CollegeTabs } from "@/components/college-tabs";
 import { ReportForm } from "@/components/report-form";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -80,7 +81,7 @@ function ReviewCard({
 }: {
   review: ReviewRow;
   slug: string;
-  voted: boolean;
+  voted: number;
   isOwn: boolean;
   signedIn: boolean;
 }) {
@@ -166,27 +167,14 @@ function ReviewCard({
       </div>
 
       <div className="mt-3 flex items-center justify-between border-t pt-3">
-        {voted ? (
-          <form action={toggleHelpful}>
-            <input type="hidden" name="reviewId" value={review.id} />
-            <input type="hidden" name="slug" value={slug} />
-            <input type="hidden" name="voted" value="1" />
-            <Button type="submit" variant="secondary" size="sm">
-              <ThumbsUp className="size-4" aria-hidden />
-              Helpful ({review.helpful_count})
-            </Button>
-          </form>
-        ) : (
-          <form action={toggleHelpful}>
-            <input type="hidden" name="reviewId" value={review.id} />
-            <input type="hidden" name="slug" value={slug} />
-            <input type="hidden" name="voted" value="0" />
-            <Button type="submit" variant="ghost" size="sm">
-              <ThumbsUp className="size-4" aria-hidden />
-              Helpful ({review.helpful_count})
-            </Button>
-          </form>
-        )}
+        <VoteControl
+          action={toggleHelpful}
+          hidden={{ reviewId: review.id, slug }}
+          score={review.helpful_count}
+          myVote={voted}
+          signedIn={signedIn}
+          layout="horizontal"
+        />
         {isOwn ? (
           <Link
             href={`/review/new?college=${slug}`}
@@ -454,7 +442,7 @@ async function ReviewsContent({ params, searchParams }: Props) {
               key={r.id}
               review={r}
               slug={slug}
-              voted={votedIds.has(r.id)}
+              voted={votedIds.get(r.id) ?? 0}
               isOwn={viewer.ownReviewId === r.id}
               signedIn={viewer.signedIn}
             />

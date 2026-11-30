@@ -100,25 +100,30 @@ export async function getPostComments(
   return buildCommentTree((data ?? []) as unknown as CommentRow[]);
 }
 
-/** Which comment/post ids the viewer has upvoted. */
+/** Which comment/post ids the viewer has voted on, with direction (1 or -1). */
 export async function getViewerVotedIds(
   targetType: "post" | "comment",
   ids: string[],
-): Promise<Set<string>> {
-  if (ids.length === 0) return new Set();
+): Promise<Map<string, number>> {
+  if (ids.length === 0) return new Map();
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return new Set();
+  if (!user) return new Map();
   const { data, error } = await supabase
     .from("votes")
-    .select("target_id")
+    .select("target_id, value")
     .eq("user_id", user.id)
     .eq("target_type", targetType)
     .in("target_id", ids);
   if (error) throw error;
-  return new Set((data ?? []).map((v) => v.target_id));
+  return new Map(
+    ((data ?? []) as Array<{ target_id: string; value: number }>).map((v) => [
+      v.target_id,
+      v.value,
+    ]),
+  );
 }
 
 /**
