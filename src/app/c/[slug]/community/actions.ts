@@ -142,11 +142,16 @@ export async function createComment(formData: FormData): Promise<void> {
   redirect(`/post/${postId}${parentId ? `#comment-${parentId}` : ""}`);
 }
 
-/** Toggle the viewer's upvote on a post. */
+/**
+ * Direction-aware vote on a post: clicking the active arrow removes the vote,
+ * clicking the other arrow switches it (single UPDATE), no vote inserts.
+ * `current` is the viewer's existing vote: "1", "-1" or "0".
+ */
 export async function togglePostVote(formData: FormData): Promise<void> {
   const targetId = String(formData.get("postId") ?? "");
   const slug = String(formData.get("slug") ?? "");
-  const voted = String(formData.get("voted") ?? "") === "1";
+  const direction = String(formData.get("direction") ?? "1") === "-1" ? -1 : 1;
+  const current = Number(formData.get("current") ?? "0");
   if (!targetId) return;
 
   const supabase = await createClient();
@@ -155,17 +160,27 @@ export async function togglePostVote(formData: FormData): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  if (voted) {
+  if (current === direction) {
     await supabase
       .from("votes")
       .delete()
       .eq("user_id", user.id)
       .eq("target_type", "post")
       .eq("target_id", targetId);
-  } else {
+  } else if (current === 1 || current === -1) {
     await supabase
       .from("votes")
-      .insert({ user_id: user.id, target_type: "post", target_id: targetId });
+      .update({ value: direction })
+      .eq("user_id", user.id)
+      .eq("target_type", "post")
+      .eq("target_id", targetId);
+  } else {
+    await supabase.from("votes").insert({
+      user_id: user.id,
+      target_type: "post",
+      target_id: targetId,
+      value: direction,
+    });
   }
   if (slug) {
     revalidatePath(`/c/${slug}/community`);
@@ -178,7 +193,8 @@ export async function toggleCommentVote(formData: FormData): Promise<void> {
   const targetId = String(formData.get("commentId") ?? "");
   const postId = String(formData.get("postId") ?? "");
   const slug = String(formData.get("slug") ?? "");
-  const voted = String(formData.get("voted") ?? "") === "1";
+  const direction = String(formData.get("direction") ?? "1") === "-1" ? -1 : 1;
+  const current = Number(formData.get("current") ?? "0");
   if (!targetId) return;
 
   const supabase = await createClient();
@@ -187,10 +203,17 @@ export async function toggleCommentVote(formData: FormData): Promise<void> {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  if (voted) {
+  if (current === direction) {
     await supabase
       .from("votes")
       .delete()
+      .eq("user_id", user.id)
+      .eq("target_type", "comment")
+      .eq("target_id", targetId);
+  } else if (current === 1 || current === -1) {
+    await supabase
+      .from("votes")
+      .update({ value: direction })
       .eq("user_id", user.id)
       .eq("target_type", "comment")
       .eq("target_id", targetId);
@@ -199,6 +222,7 @@ export async function toggleCommentVote(formData: FormData): Promise<void> {
       user_id: user.id,
       target_type: "comment",
       target_id: targetId,
+      value: direction,
     });
   }
   if (slug) revalidatePath(`/c/${slug}/community`);
