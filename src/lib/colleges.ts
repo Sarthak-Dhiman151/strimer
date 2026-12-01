@@ -250,6 +250,7 @@ export async function listTrendingColleges(
   for (const v of (votesRes.data ?? []) as Array<{
     target_type: "post" | "comment" | "review";
     target_id: string;
+    value: number;
   }>) {
     let collegeId: string | undefined;
     if (v.target_type === "post") {
@@ -260,7 +261,8 @@ export async function listTrendingColleges(
     } else {
       collegeId = reviewCollege.get(v.target_id);
     }
-    if (collegeId) votesPer.set(collegeId, (votesPer.get(collegeId) ?? 0) + 1);
+    if (collegeId)
+      votesPer.set(collegeId, (votesPer.get(collegeId) ?? 0) + (v.value ?? 1));
   }
 
   return colleges
@@ -269,7 +271,9 @@ export async function listTrendingColleges(
       trend_score: trendScore(
         reviewsPer.get(c.id) ?? 0,
         commentsPer.get(c.id) ?? 0,
-        votesPer.get(c.id) ?? 0,
+        // Net votes (downvotes subtract), floored at zero so a
+        // downvote-brigaded college cannot trend on negative votes.
+        Math.max(0, votesPer.get(c.id) ?? 0),
       ),
     }))
     .sort(
