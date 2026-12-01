@@ -8,7 +8,7 @@
 set search_path = public, extensions;
 
 begin;
-select plan(18);
+select plan(19);
 
 create or replace function pg_temp.try_action(action text, who text)
 returns text language plpgsql as $$
@@ -306,5 +306,17 @@ select is(
    where user_id = 'aaa00000-0000-4000-8000-0000000000b3' and type = 'verification_approved'
      and target_type = 'verification' and target_id = '90000000-0000-4000-8000-000000000e01'),
   1, 'approval (admin path) notifies the verified user');
+
+-- 18: a downvote does not notify (direction follow-through, migration 10)
+select pg_temp.as_user($ta$
+  insert into public.votes (user_id, target_type, target_id, value)
+  values ('aaa00000-0000-4000-8000-0000000000b3', 'post', '60000000-0000-4000-8000-000000000b01', -1)
+$ta$, 'aaa00000-0000-4000-8000-0000000000b3');
+
+select is(
+  (select count(*)::int from public.notifications
+   where user_id = 'aaa00000-0000-4000-8000-0000000000b1' and type = 'helpful_vote'
+     and target_type = 'post' and target_id = '60000000-0000-4000-8000-000000000b01'),
+  1, 'downvote on a post does not notify the author');
 
 rollback;
