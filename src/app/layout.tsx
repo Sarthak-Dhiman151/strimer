@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 
+import { SidebarProvider } from "@/components/sidebar-context";
+import { SideNav } from "@/components/side-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -29,11 +31,22 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }} />
       </head>
       <body className="flex min-h-full flex-col">
-        <Suspense fallback={<div className="h-14 border-b" />}>
-          <SiteHeader />
-        </Suspense>
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <SidebarProvider>
+          <Suspense fallback={<div className="h-14 border-b" />}>
+            <SiteHeader />
+          </Suspense>
+          <div className="mx-auto flex w-full max-w-7xl flex-1 items-stretch">
+            <Suspense
+              fallback={
+                <div className="hidden w-56 shrink-0 border-r bg-card lg:block" />
+              }
+            >
+              <SideNav />
+            </Suspense>
+            <main className="min-w-0 flex-1">{children}</main>
+          </div>
+          <SiteFooter />
+        </SidebarProvider>
       </body>
     </html>
   );

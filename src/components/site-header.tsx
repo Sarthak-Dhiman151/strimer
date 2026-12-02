@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-import { Bell } from "lucide-react";
+import { Bell, Search } from "lucide-react";
 
 import { signOut } from "@/app/login/actions";
+import { SidebarTrigger } from "@/components/sidebar-trigger";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { getUnreadNotificationCount } from "@/lib/notifications";
 import { getOwnProfile } from "@/lib/profile";
@@ -26,27 +27,38 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-20 border-b bg-background">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4">
-        <div className="flex min-w-0 items-center gap-6">
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            <span className="text-[21px] leading-none font-bold tracking-tight">
-              Strimer
-            </span>
-          </Link>
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-5 sm:flex"
-          >
-            <Link href="/colleges" className={NAV_LINK}>
-              Colleges
-            </Link>
-          </nav>
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3">
+      <div className="mx-auto flex h-14 w-full max-w-7xl items-center gap-2 px-4 sm:gap-3">
+        <SidebarTrigger />
+        <Link
+          href="/"
+          className="flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="text-[21px] leading-none font-bold tracking-tight">
+            Strimer
+          </span>
+        </Link>
+        {/* Site-wide college search — a plain GET form, works without JS */}
+        <form
+          method="get"
+          action="/colleges"
+          role="search"
+          className="flex min-w-0 flex-1 items-center justify-center px-1 sm:px-3"
+        >
+          <div className="relative w-full max-w-md">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden
+            />
+            <input
+              type="search"
+              name="q"
+              placeholder="Search colleges…"
+              aria-label="Search colleges"
+              className="h-9 w-full rounded-md border border-input bg-card pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
+            />
+          </div>
+        </form>
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <ThemeToggle />
           {handle ? (
             <>
@@ -70,9 +82,6 @@ export async function SiteHeader() {
                     {unread > 9 ? "9+" : unread}
                   </span>
                 ) : null}
-              </Link>
-              <Link href="/verify" className={`${NAV_LINK} hidden sm:inline`}>
-                Get verified
               </Link>
               <Link
                 href={`/u/${handle}`}
@@ -100,14 +109,9 @@ export async function SiteHeader() {
               </form>
             </>
           ) : (
-            <>
-              <Link href="/colleges" className={`${NAV_LINK} sm:hidden`}>
-                Colleges
-              </Link>
-              <Link href="/login" className={buttonVariants({ size: "sm" })}>
-                Log in
-              </Link>
-            </>
+            <Link href="/login" className={buttonVariants({ size: "sm" })}>
+              Log in
+            </Link>
           )}
         </div>
       </div>

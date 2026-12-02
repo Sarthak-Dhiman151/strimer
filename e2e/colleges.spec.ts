@@ -24,13 +24,35 @@ test("a college page opens from the list", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("home page shows the product promise", async ({ page }) => {
+test("home page shows the feeds", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Real college reviews")).toBeVisible();
-  // The header, hero and footer all link to the directory; target the first.
   await expect(
-    page.getByRole("link", { name: "Browse colleges" }).first(),
+    page.getByRole("heading", { name: "Trending colleges" }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Latest reviews & questions" }),
+  ).toBeVisible();
+});
+
+test("desktop sidebar shows the primary sections", async ({ page }) => {
+  test.skip(
+    (page.viewportSize()?.width ?? 0) < 1024,
+    "desktop rail is ≥lg only",
+  );
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: "All colleges" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Questions" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Community" })).toBeVisible();
+});
+
+test("sidebar drawer opens on mobile", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 1280) >= 1024, "mobile drawer only");
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await expect(page.getByRole("link", { name: "All colleges" })).toBeVisible();
+  // The backdrop's center is covered by the panel itself — use the X button.
+  await page.getByTestId("sidebar-close").click();
+  await expect(page.getByRole("link", { name: "Questions" })).toBeHidden();
 });
 
 test("college search narrows the directory", async ({ page }) => {
