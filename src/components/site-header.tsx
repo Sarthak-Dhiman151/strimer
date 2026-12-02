@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { Bell, GraduationCap } from "lucide-react";
+import { Bell } from "lucide-react";
 
 import { signOut } from "@/app/login/actions";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -32,9 +32,6 @@ export async function SiteHeader() {
             href="/"
             className="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-              <GraduationCap className="size-4" aria-hidden />
-            </span>
             <span className="text-[21px] leading-none font-bold tracking-tight">
               Strimer
             </span>
