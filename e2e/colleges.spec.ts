@@ -50,7 +50,8 @@ test("sidebar drawer opens on mobile", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Open navigation" }).click();
   await expect(page.getByRole("link", { name: "All colleges" })).toBeVisible();
-  await page.getByRole("button", { name: "Close navigation" }).first().click();
+  // The backdrop's center is covered by the panel itself — use the X button.
+  await page.getByTestId("sidebar-close").click();
   await expect(page.getByRole("link", { name: "Questions" })).toBeHidden();
 });
 

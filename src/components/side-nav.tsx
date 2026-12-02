@@ -167,6 +167,7 @@ export function SideNav() {
                 type="button"
                 onClick={closeMobile}
                 aria-label="Close navigation"
+                data-testid="sidebar-close"
                 className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="size-4" aria-hidden />
