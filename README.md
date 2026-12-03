@@ -22,33 +22,6 @@ Working agreement for agents and contributors: [CLAUDE.md](./CLAUDE.md).
 - Resend for transactional email, Cloudflare Turnstile for abuse protection (both configured at deploy time)
 - Vitest unit tests, Playwright end-to-end tests, GitHub Actions CI
 
-## Getting started
-
-Requires Node.js 22+ and Docker (for the local Supabase stack).
-
-```bash
-npm install
-cp .env.example .env.local   # Supabase URL and anon key, Resend, Turnstile
-npx supabase@3.4.0 start     # local Postgres, Auth and API (Docker)
-npx supabase@3.4.0 db reset  # apply migrations and seed data
-npm run dev                  # http://localhost:3000
-```
-
-## Commands
-
-| Command                       | What it does                                        |
-| ----------------------------- | --------------------------------------------------- |
-| `npm run dev`                 | Dev server at http://localhost:3000                 |
-| `npm run build`               | Production build                                    |
-| `npm run lint`                | ESLint (flat config)                                |
-| `npm run typecheck`           | TypeScript, strict mode, no emit                    |
-| `npm run format`              | Prettier write (Tailwind sorting)                   |
-| `npm run format:check`        | Prettier check                                      |
-| `npm run test`                | Vitest unit tests                                   |
-| `npm run test:e2e`            | Playwright e2e (needs local Supabase stack + build) |
-| `npm run gen:types`           | Regenerate database types from the local schema     |
-| `npx supabase@3.4.0 db reset` | Local DB: migrations + seed (needs Docker)          |
-| `npx supabase@3.4.0 test db`  | pgTAP access-rule tests (needs Docker)              |
 
 ## Database and tests
 
