@@ -74,7 +74,7 @@ export async function SiteHeader() {
                     ? `Notifications, ${unread} unread`
                     : "Notifications"
                 }
-                className="relative inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="relative inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Bell className="size-4" aria-hidden />
                 {unread > 0 ? (
@@ -85,7 +85,7 @@ export async function SiteHeader() {
               </Link>
               <Link
                 href={`/u/${handle}`}
-                className="rounded-md border px-2 py-1 text-xs font-medium tabular-nums transition-colors outline-none hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring"
+                className="hidden rounded-md border px-2 py-1 text-xs font-medium tabular-nums transition-colors outline-none hover:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring sm:inline-flex"
               >
                 @{handle}
               </Link>
@@ -97,14 +97,6 @@ export async function SiteHeader() {
                   className="hidden text-muted-foreground sm:inline-flex"
                 >
                   Sign out
-                </Button>
-                <Button
-                  type="submit"
-                  variant="ghost"
-                  size="sm"
-                  className="text-muted-foreground sm:hidden"
-                >
-                  Exit
                 </Button>
               </form>
             </>
