@@ -22,7 +22,6 @@ Working agreement for agents and contributors: [CLAUDE.md](./CLAUDE.md).
 - Resend for transactional email, Cloudflare Turnstile for abuse protection (both configured at deploy time)
 - Vitest unit tests, Playwright end-to-end tests, GitHub Actions CI
 
-
 ## Database and tests
 
 - `supabase/migrations/` holds the full schema history (ten migrations: core tables, email verification, notification triggers, rate limits, launch content, review edit log, rate-limit gaps, ban enforcement, vote directions, vote notification direction).

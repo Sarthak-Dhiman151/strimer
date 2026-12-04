@@ -20,7 +20,9 @@ const TARGETS = [
  */
 export async function createReport(formData: FormData): Promise<void> {
   const back = String(formData.get("back") ?? "/");
-  if (!back.startsWith("/")) redirect("/");
+  // Same-origin relative paths only: reject absolute URLs AND protocol-relative
+  // "//host" forms (both would bounce the member off-site after the report).
+  if (!back.startsWith("/") || back.startsWith("//")) redirect("/");
 
   const targetType = String(formData.get("targetType") ?? "");
   const targetId = String(formData.get("targetId") ?? "");

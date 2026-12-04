@@ -7,7 +7,7 @@
 set search_path = public, extensions;
 
 begin;
-select plan(9);
+select plan(10);
 
 create or replace function pg_temp.try_action(action text, who text)
 returns text language plpgsql as $$
@@ -152,5 +152,26 @@ select is(pg_temp.try_action($ta$
   values ('aaa00000-0000-4000-8000-0000000000f2', 'review', '50000000-0000-4000-8000-00000000f101', 1)
 $ta$, 'aaa00000-0000-4000-8000-0000000000f2'), '23505',
   'a second vote on the same target is rejected (unique constraint)');
+
+-- ── 8) banned members cannot SWITCH an existing vote either ─────────────────
+-- Insert f2's vote while f2 is active, then ban them via the service path and
+-- try the direction switch: the update policy must refuse (42501). Insert
+-- first / ban second, otherwise the insert policy would refuse the fixture.
+select pg_temp.as_user($ta$
+  insert into public.votes (user_id, target_type, target_id, value)
+  values ('aaa00000-0000-4000-8000-0000000000f2', 'post', '50000000-0000-4000-8000-00000000f102', -1)
+$ta$, 'aaa00000-0000-4000-8000-0000000000f2');
+
+select pg_temp.try_action($ta$
+  update public.users set status = 'removed'
+  where id = 'aaa00000-0000-4000-8000-0000000000f2'
+$ta$, 'service');
+
+select is(pg_temp.try_action($ta$
+  update public.votes set value = 1
+  where user_id = 'aaa00000-0000-4000-8000-0000000000f2'
+    and target_type = 'post' and target_id = '50000000-0000-4000-8000-00000000f102'
+$ta$, 'aaa00000-0000-4000-8000-0000000000f2'), '42501',
+  'a banned member cannot switch an existing vote');
 
 rollback;
