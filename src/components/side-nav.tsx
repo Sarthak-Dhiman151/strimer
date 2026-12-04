@@ -56,11 +56,11 @@ function NavLink({
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
       title={collapsed ? item.label : undefined}
-      className={`flex items-center gap-3 rounded-md px-2 py-1.5 text-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+      className={`flex items-center gap-3 rounded-md px-2 py-1.5 text-sm transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring ${
         collapsed ? "justify-center px-0" : ""
       } ${
         active
-          ? "bg-accent font-medium text-foreground"
+          ? "bg-accent font-medium text-foreground shadow-[inset_2px_0_0_0_var(--primary)]"
           : "text-muted-foreground hover:bg-accent/50 hover:text-foreground"
       }`}
     >

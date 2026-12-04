@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FlairChip } from "@/components/flair-chip";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -34,13 +35,6 @@ type Props = {
 const FLAIRS = ["question", "discussion", "advice", "event"] as const;
 const SORTS = ["hot", "new", "top"] as const;
 
-const FLAIR_STYLES: Record<(typeof FLAIRS)[number], string> = {
-  question: "bg-primary/10 text-primary",
-  discussion: "bg-secondary text-secondary-foreground",
-  advice: "bg-amber-500/15 text-amber-700",
-  event: "bg-emerald-500/15 text-emerald-700",
-};
-
 function PostExcerpt({ post }: { post: PostRow }) {
   if (!post.body) return null;
   const oneLine = post.body.replace(/\s+/g, " ").trim();
@@ -59,14 +53,10 @@ function PostRowItem({
   collegeSlug: string;
 }) {
   return (
-    <article className="rounded-xl border bg-card p-4 shadow-sm transition-colors hover:border-primary/40">
+    <article className="rounded-xl border bg-card p-4 shadow-sm transition-colors duration-200 hover:border-primary/40">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <span
-            className={`rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] uppercase ${FLAIR_STYLES[post.flair]}`}
-          >
-            {post.flair}
-          </span>
+          <FlairChip flair={post.flair} />
           <h3 className="mt-1.5 leading-snug font-semibold">
             <Link
               href={`/post/${post.id}`}

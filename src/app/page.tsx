@@ -98,9 +98,17 @@ async function TrendingColleges() {
           instead.
         </p>
       ) : trending.length === 0 ? (
-        <p className="py-6 text-sm text-muted-foreground">
-          No activity yet — be the first to review or ask a question.
-        </p>
+        <div className="flex flex-col items-start gap-2 py-6">
+          <p className="text-sm text-muted-foreground">
+            No activity yet — be the first to review or ask a question.
+          </p>
+          <Link
+            href="/colleges"
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            Browse colleges
+          </Link>
+        </div>
       ) : (
         <ol>
           {trending.map((c: TrendingCollege, i) => {
@@ -109,7 +117,7 @@ async function TrendingColleges() {
               <li key={c.id} className="border-b last:border-b-0">
                 <Link
                   href={`/c/${c.slug}`}
-                  className="group -mx-3 flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors hover:bg-accent/50 sm:gap-3.5"
+                  className="group -mx-3 flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors duration-200 hover:bg-accent/50 sm:gap-3.5"
                 >
                   <span
                     aria-hidden
@@ -197,6 +205,7 @@ async function LatestActivity() {
         <FeedList
           items={items}
           emptyMessage="Nothing here yet — reviews and questions land here as they are posted."
+          emptyAction={{ href: "/colleges", label: "Browse colleges" }}
         />
       )}
     </section>

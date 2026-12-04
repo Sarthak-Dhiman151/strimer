@@ -49,7 +49,7 @@ export function CollegeCard({
   return (
     <Link
       href={`/c/${college.slug}`}
-      className="group block overflow-hidden rounded-lg border bg-card transition-colors outline-none hover:border-foreground/35 focus-visible:ring-2 focus-visible:ring-ring"
+      className="group block overflow-hidden rounded-lg border bg-card transition-colors duration-200 outline-none hover:border-foreground/35 focus-visible:ring-2 focus-visible:ring-ring"
     >
       {image ? (
         <div className="relative h-32 w-full overflow-hidden border-b">

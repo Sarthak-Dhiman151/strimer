@@ -28,6 +28,7 @@ async function CommunityFeed() {
     <FeedList
       items={items}
       emptyMessage="No discussions yet — every college has its own community once you open its page."
+      emptyAction={{ href: "/colleges", label: "Browse colleges" }}
     />
   );
 }

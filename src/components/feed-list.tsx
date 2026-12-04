@@ -1,30 +1,15 @@
 import Link from "next/link";
 
+import { FlairChip, isFlair } from "@/components/flair-chip";
 import { timeAgo } from "@/lib/community-helpers";
 import type { ActivityItem } from "@/lib/activity";
 
-const FLAIR_LABEL: Record<string, string> = {
-  question: "Question",
-  discussion: "Discussion",
-  advice: "Advice",
-  event: "Event",
-};
-
 function Chip({ item }: { item: ActivityItem }) {
-  const label =
-    item.kind === "review"
-      ? "Review"
-      : (FLAIR_LABEL[item.flair ?? ""] ?? "Thread");
+  if (item.kind === "review") return <FlairChip flair="review" />;
   return (
-    <span
-      className={`shrink-0 rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] uppercase ${
-        item.kind === "review"
-          ? "border-primary/30 text-primary"
-          : "border-border text-muted-foreground"
-      }`}
-    >
-      {label}
-    </span>
+    <FlairChip
+      flair={item.flair && isFlair(item.flair) ? item.flair : "discussion"}
+    />
   );
 }
 
@@ -35,7 +20,7 @@ function Row({ item }: { item: ActivityItem }) {
       : `/c/${item.collegeSlug}/reviews`;
   return (
     <div className="border-b last:border-b-0">
-      <div className="-mx-3 flex items-center gap-3 rounded-md px-3 py-2.5 hover:bg-accent/50">
+      <div className="-mx-3 flex items-center gap-3 rounded-md px-3 py-2.5 transition-colors duration-200 hover:bg-accent/50">
         <Chip item={item} />
         <div className="min-w-0 flex-1">
           <h3 className="truncate text-[15px] leading-snug font-medium">
@@ -72,12 +57,27 @@ function Row({ item }: { item: ActivityItem }) {
 export function FeedList({
   items,
   emptyMessage,
+  emptyAction,
 }: {
   items: ActivityItem[];
   emptyMessage: string;
+  /** Optional call-to-action shown under the empty message. */
+  emptyAction?: { href: string; label: string };
 }) {
   if (items.length === 0) {
-    return <p className="py-6 text-sm text-muted-foreground">{emptyMessage}</p>;
+    return (
+      <div className="flex flex-col items-start gap-2 py-6">
+        <p className="text-sm text-muted-foreground">{emptyMessage}</p>
+        {emptyAction ? (
+          <Link
+            href={emptyAction.href}
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline"
+          >
+            {emptyAction.label}
+          </Link>
+        ) : null}
+      </div>
+    );
   }
   return (
     <div className="pt-1">

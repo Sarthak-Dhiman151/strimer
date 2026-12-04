@@ -28,6 +28,7 @@ async function ReviewsFeed() {
     <FeedList
       items={items}
       emptyMessage="No reviews yet — verified students publish scorecards from their college pages."
+      emptyAction={{ href: "/colleges", label: "Pick a college to review" }}
     />
   );
 }

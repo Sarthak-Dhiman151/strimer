@@ -74,7 +74,7 @@ export function VoteControl({
   }
 
   const arrowBtn =
-    "inline-flex items-center justify-center rounded-sm outline-none transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
+    "inline-flex items-center justify-center rounded-sm outline-none transition-colors duration-200 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
 
   return (
     <form

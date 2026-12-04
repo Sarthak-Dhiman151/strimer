@@ -5,6 +5,8 @@ import { Suspense } from "react";
 
 import { BadgeCheck, Pin } from "lucide-react";
 
+import { FlairChip } from "@/components/flair-chip";
+
 import {
   acceptAnswer,
   createComment,
@@ -278,15 +280,7 @@ async function PostContent({ params, searchParams }: Props) {
             >
               ← /c/{post.college?.slug ?? ""}
             </Link>
-            <span
-              className={`ml-2 rounded-sm border px-1.5 py-0.5 text-[10px] font-semibold tracking-[0.08em] uppercase ${
-                post.flair === "question"
-                  ? "border-primary/30 bg-primary/10 text-primary"
-                  : "bg-secondary text-secondary-foreground"
-              }`}
-            >
-              {post.flair}
-            </span>
+            <FlairChip flair={post.flair} className="ml-2 align-middle" />
             <h1 className="mt-2 text-xl font-bold tracking-tight sm:text-2xl">
               {post.title}
             </h1>
