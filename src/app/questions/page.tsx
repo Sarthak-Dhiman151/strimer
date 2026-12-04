@@ -28,6 +28,10 @@ async function QuestionsFeed() {
     <FeedList
       items={items}
       emptyMessage="No questions yet — aspirants ask from any college’s community page."
+      emptyAction={{
+        href: "/colleges",
+        label: "Find your college’s community",
+      }}
     />
   );
 }
