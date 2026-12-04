@@ -57,7 +57,7 @@ export function VoteControl({
         <Link
           href="/login"
           aria-label="Log in to vote"
-          className={`inline-flex ${big ? "size-8" : "size-7"} items-center justify-center rounded-sm text-muted-foreground hover:text-foreground`}
+          className={`inline-flex ${big ? "size-9" : "size-8"} items-center justify-center rounded-sm text-muted-foreground hover:text-foreground`}
         >
           <ArrowBigUp className={arrow} aria-hidden />
         </Link>
@@ -65,7 +65,7 @@ export function VoteControl({
         <Link
           href="/login"
           aria-label="Log in to downvote"
-          className={`inline-flex ${big ? "size-8" : "size-7"} items-center justify-center rounded-sm text-muted-foreground hover:text-foreground`}
+          className={`inline-flex ${big ? "size-9" : "size-8"} items-center justify-center rounded-sm text-muted-foreground hover:text-foreground`}
         >
           <ArrowBigDown className={arrow} aria-hidden />
         </Link>
@@ -93,7 +93,7 @@ export function VoteControl({
         value="1"
         aria-label={upActive ? "Remove upvote" : "Upvote"}
         aria-pressed={upActive}
-        className={`${arrowBtn} ${big ? "size-8" : "size-7"} ${
+        className={`${arrowBtn} ${big ? "size-9" : "size-8"} ${
           upActive
             ? "text-primary"
             : "text-muted-foreground hover:text-foreground"
@@ -112,7 +112,7 @@ export function VoteControl({
         value="-1"
         aria-label={downActive ? "Remove downvote" : "Downvote"}
         aria-pressed={downActive}
-        className={`${arrowBtn} ${big ? "size-8" : "size-7"} ${
+        className={`${arrowBtn} ${big ? "size-9" : "size-8"} ${
           downActive
             ? "text-destructive"
             : "text-muted-foreground hover:text-foreground"

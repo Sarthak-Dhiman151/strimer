@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 
 import {
   BadgeCheck,
@@ -113,7 +114,12 @@ function NavList({
  * to an icon strip. Mobile/tablet: a slide-in drawer opened by the header
  * hamburger, with a click-away backdrop.
  */
-export function SideNav() {
+export function SideNav({
+  account,
+}: {
+  /** Server-rendered account block (profile + sign-out) for the drawer. */
+  account?: ReactNode;
+}) {
   const { desktopOpen, toggleDesktop, mobileOpen, closeMobile } = useSidebar();
 
   return (
@@ -158,7 +164,7 @@ export function SideNav() {
             onClick={closeMobile}
             className="absolute inset-0 bg-foreground/50"
           />
-          <div className="absolute inset-y-0 left-0 flex w-64 flex-col border-r bg-background p-3">
+          <div className="absolute inset-y-0 left-0 flex w-64 flex-col border-r bg-background p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="flex items-center justify-between pb-2">
               <span className="text-[15px] font-bold tracking-tight">
                 Strimer
@@ -168,14 +174,19 @@ export function SideNav() {
                 onClick={closeMobile}
                 aria-label="Close navigation"
                 data-testid="sidebar-close"
-                className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <X className="size-4" aria-hidden />
               </button>
             </div>
-            <div className="flex flex-col gap-0.5 overflow-y-auto">
+            <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto">
               <NavList collapsed={false} onNavigate={closeMobile} />
             </div>
+            {account ? (
+              <div className="mt-2 border-t pt-2">
+                <div onClick={closeMobile}>{account}</div>
+              </div>
+            ) : null}
           </div>
         </div>
       ) : null}

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { SidebarProvider } from "@/components/sidebar-context";
 import { SideNav } from "@/components/side-nav";
+import { SideNavAccount } from "@/components/side-nav-account";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
@@ -41,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                 <div className="hidden w-56 shrink-0 border-r bg-card lg:block" />
               }
             >
-              <SideNav />
+              <SideNav account={<SideNavAccount />} />
             </Suspense>
             <main className="min-w-0 flex-1">{children}</main>
           </div>
