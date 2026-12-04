@@ -17,7 +17,7 @@ export function SidebarTrigger() {
       onClick={openMobile}
       aria-label="Open navigation"
       aria-haspopup="true"
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
     >
       <Menu className="size-4" aria-hidden />
     </button>
